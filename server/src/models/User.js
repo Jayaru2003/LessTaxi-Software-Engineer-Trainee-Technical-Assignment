@@ -24,6 +24,9 @@ const userSchema = new mongoose.Schema(
       ),
     ],
 
+    // Set while the employee has a photo. The image itself is an EmployeePhoto.
+    photoUpdatedAt: { type: Date },
+
     // Left out of query results unless a query asks for it with select('+passwordHash').
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: Object.values(ROLES), required: true },
@@ -49,6 +52,8 @@ userSchema.methods.toPublic = function toPublic() {
     role: this.role,
     isActive: this.isActive,
     mustChangePassword: this.mustChangePassword,
+    // Changes with every upload, so browsers never show an old photo. Null without one.
+    photoVersion: this.photoUpdatedAt?.getTime() ?? null,
   };
 };
 

@@ -83,6 +83,16 @@ are skipped when it is not set.
 - Deactivating an account logs the employee out immediately and keeps their records. After
   reactivation they log in again with the same password.
 
+## How employee photos work
+
+- An administrator can add, change or remove a photo on the employee's profile. Without one, the
+  employee's initials are shown.
+- The browser crops the photo to a square and shrinks it before sending it. This also removes hidden
+  details such as the place where it was taken.
+- The API accepts JPG, PNG and WebP images up to 1 MB and checks the content, not the file name. Only
+  administrators and the employee in the photo can open it.
+- Photos are stored in MongoDB, so no file storage is needed and they survive a redeploy.
+
 ## How attendance works
 
 - Employees check in and out from their own page, as many times a day as they need. The server sets

@@ -4,6 +4,7 @@ import DayRibbon, { RibbonHours } from "@/components/DayRibbon";
 import Elapsed from "@/components/Elapsed";
 import MonthlyAttendance from "@/components/MonthlyAttendance";
 import SessionList from "@/components/SessionList";
+import { Avatar } from "@/components/ui";
 import {
   formatDate,
   formatDuration,
@@ -26,7 +27,7 @@ export default async function EmployeePage({ searchParams }) {
   const history = await apiGet(`/attendance/history?month=${month}`);
 
   return (
-    <AppShell user={user} hero={<Today today={today} />}>
+    <AppShell user={user} hero={<Today today={today} user={user} />}>
       <MonthlyAttendance
         title="History"
         attendance={history}
@@ -36,7 +37,7 @@ export default async function EmployeePage({ searchParams }) {
   );
 }
 
-function Today({ today }) {
+function Today({ today, user }) {
   const {
     date,
     timeZone,
@@ -54,22 +55,28 @@ function Today({ today }) {
       <h1 className="sr-only">My attendance</h1>
       <section aria-labelledby="today-heading">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-          <div>
-            <h2 id="today-heading" className="text-lilac">
-              Today, {formatDate(date)}
-            </h2>
-            <p
-              role="status"
-              className="mt-1 font-display text-4xl leading-tight font-semibold text-balance sm:text-5xl"
-            >
-              {openSession
-                ? `Checked in since ${formatTime(openSession.checkInAt, timeZone)}${
-                    startedEarlier
-                      ? ` on ${formatTimestampDay(openSession.checkInAt, timeZone)}`
-                      : ""
-                  }`
-                : "You are not checked in"}
-            </p>
+          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+            <Avatar
+              employee={user}
+              className="size-16 text-xl sm:size-24 sm:text-3xl"
+            />
+            <div className="min-w-0">
+              <h2 id="today-heading" className="text-lilac">
+                Today, {formatDate(date)}
+              </h2>
+              <p
+                role="status"
+                className="mt-1 font-display text-3xl leading-tight font-semibold text-balance sm:text-5xl"
+              >
+                {openSession
+                  ? `Checked in since ${formatTime(openSession.checkInAt, timeZone)}${
+                      startedEarlier
+                        ? ` on ${formatTimestampDay(openSession.checkInAt, timeZone)}`
+                        : ""
+                    }`
+                  : "You are not checked in"}
+              </p>
+            </div>
           </div>
           <AttendanceButton isCheckedIn={openSession !== null} />
         </div>

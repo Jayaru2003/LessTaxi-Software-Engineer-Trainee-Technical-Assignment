@@ -1,5 +1,6 @@
 import AppShell from "@/components/AppShell";
 import EmployeeActions from "@/components/EmployeeActions";
+import PhotoActions from "@/components/PhotoActions";
 import RequiredHours from "@/components/RequiredHours";
 import { Avatar, BackLink, ButtonLink, StatusBadge } from "@/components/ui";
 import { apiGet, requireUser } from "@/lib/session";
@@ -26,12 +27,13 @@ export default async function EmployeePage({ params }) {
       <BackLink href="/admin">Employees</BackLink>
       <div className="mt-1 mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 items-center gap-4">
-          <Avatar name={employee.fullName} className="size-16 text-xl" />
+          <Avatar employee={employee} className="size-24 text-3xl" />
           <div className="min-w-0">
             <h1 className="font-display text-3xl font-semibold break-words">
               {employee.fullName}
             </h1>
             <StatusBadge isActive={employee.isActive} />
+            <PhotoActions employee={employee} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
