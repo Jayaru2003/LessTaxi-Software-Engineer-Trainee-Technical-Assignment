@@ -55,6 +55,7 @@ server/   Express API
 | `passwordHash` | bcrypt; never returned by the API |
 | `role` | `admin` or `employee` |
 | `isActive`, `mustChangePassword` | Account state |
+| `tokenVersion` | Increased on password change, which makes older login tokens invalid |
 
 **AttendanceSession**
 

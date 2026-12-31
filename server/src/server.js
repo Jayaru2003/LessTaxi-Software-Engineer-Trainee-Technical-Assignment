@@ -1,9 +1,9 @@
-import { createApp } from './app.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 
 async function start() {
   // Imported here so a missing variable is reported by the catch below.
   const { env } = await import('./config/env.js');
+  const { createApp } = await import('./app.js');
 
   await connectDatabase(env.mongoUri);
   console.log('Connected to MongoDB');

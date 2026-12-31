@@ -1,4 +1,4 @@
-const apiUrl = process.env.API_URL || "http://localhost:5000";
+import { API_URL } from "./src/lib/config.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -13,7 +13,7 @@ const nextConfig = {
   // Forward API calls to Express so the browser only talks to this origin.
   // That keeps the login cookie first-party when the apps are hosted separately.
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+    return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
   },
 };
 

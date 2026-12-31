@@ -9,7 +9,17 @@ function required(name) {
   return value;
 }
 
+function requiredSecret(name) {
+  const value = required(name);
+  if (value.length < 32) {
+    throw new Error(`${name} must be at least 32 characters long.`);
+  }
+  return value;
+}
+
 export const env = {
+  isProduction: process.env.NODE_ENV === 'production',
   port: Number(process.env.PORT) || 5000,
   mongoUri: required('MONGODB_URI'),
+  jwtSecret: requiredSecret('JWT_SECRET'),
 };
