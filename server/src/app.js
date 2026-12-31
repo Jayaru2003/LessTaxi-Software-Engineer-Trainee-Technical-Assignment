@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import attendanceRoutes from './routes/attendance.routes.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
 import employeeRoutes from './routes/employee.routes.js';
 import healthRoutes from './routes/health.routes.js';
@@ -24,6 +25,7 @@ export function createApp() {
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', createAuthRoutes());
   app.use('/api/employees', employeeRoutes);
+  app.use('/api/attendance', attendanceRoutes);
 
   // These must stay last: unknown routes first, then every error.
   app.use(notFound);
