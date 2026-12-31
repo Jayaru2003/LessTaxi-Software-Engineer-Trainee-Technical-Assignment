@@ -2,15 +2,17 @@ import Form from "next/form";
 import AppShell from "@/components/AppShell";
 import MonthlyAttendance from "@/components/MonthlyAttendance";
 import SubmitButton from "@/components/SubmitButton";
-import { ButtonLink } from "@/components/ui";
+import {
+  ButtonLink,
+  EmptyState,
+  inputClass,
+  PageHeader,
+} from "@/components/ui";
 import { isMonth } from "@/lib/dates";
+import { reportPath } from "@/lib/routes";
 import { apiGet, requireUser } from "@/lib/session";
 
 export const metadata = { title: "Attendance report | HR & Attendance" };
-
-function reportHref(employeeId, month) {
-  return `/admin/reports?${new URLSearchParams({ employee: employeeId, month })}`;
-}
 
 export default async function ReportPage({ searchParams }) {
   const user = await requireUser("admin");
@@ -31,28 +33,39 @@ export default async function ReportPage({ searchParams }) {
 
   return (
     <AppShell user={user}>
-      <h1 className="text-2xl font-semibold">Attendance report</h1>
+      <PageHeader title="Attendance report">
+        {selected && (
+          <ButtonLink
+            href={`/admin/sessions/new?employee=${selected.id}`}
+            variant="secondary"
+          >
+            Add missing session
+          </ButtonLink>
+        )}
+      </PageHeader>
 
       {employees.length === 0 ? (
-        <div className="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6">
-          <p className="text-slate-600">
-            There are no employees to report on yet.
-          </p>
-          <ButtonLink href="/admin/employees/new">Add employee</ButtonLink>
-        </div>
+        <EmptyState
+          title="No employees yet"
+          action={
+            <ButtonLink href="/admin/employees/new">Add employee</ButtonLink>
+          }
+        >
+          Reports appear here once there is someone to report on.
+        </EmptyState>
       ) : (
-        <Form action="/admin/reports" className="mt-6">
-          <label htmlFor="employee" className="block text-sm font-medium">
+        <Form action="/admin/reports">
+          <label htmlFor="employee" className="block text-sm font-semibold">
             Employee
           </label>
-          <div className="mt-1 flex flex-wrap gap-2">
+          <div className="mt-1.5 flex flex-wrap gap-2">
             <select
               key={selected?.id}
               id="employee"
               name="employee"
               required
               defaultValue={selected?.id ?? ""}
-              className="h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-base focus:outline-2 focus:outline-blue-900 sm:max-w-sm"
+              className={`${inputClass} min-w-0 flex-1 border-field sm:max-w-sm`}
             >
               <option value="" disabled>
                 Choose an employee
@@ -72,11 +85,21 @@ export default async function ReportPage({ searchParams }) {
       )}
 
       {report && (
-        <MonthlyAttendance
-          title={report.employee.fullName}
-          attendance={report}
-          hrefForMonth={(target) => reportHref(report.employee.id, target)}
-        />
+        <div className="mt-10">
+          <MonthlyAttendance
+            canCorrect
+            title={report.employee.fullName}
+            attendance={report}
+            hrefForMonth={(target) => reportPath(report.employee.id, target)}
+          />
+        </div>
+      )}
+      {employees.length > 0 && !report && (
+        <div className="mt-8">
+          <EmptyState title="Choose an employee">
+            Their sessions, daily totals and monthly total will appear here.
+          </EmptyState>
+        </div>
       )}
     </AppShell>
   );

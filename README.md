@@ -83,6 +83,16 @@ are skipped when it is not set.
 - Deactivating an account logs the employee out immediately and keeps their records. After
   reactivation they log in again with the same password.
 
+## How employee photos work
+
+- An administrator can add, change or remove a photo on the employee's profile. Without one, the
+  employee's initials are shown.
+- The browser crops the photo to a square and shrinks it before sending it. This also removes hidden
+  details such as the place where it was taken.
+- The API accepts JPG, PNG and WebP images up to 1 MB and checks the content, not the file name. Only
+  administrators and the employee in the photo can open it.
+- Photos are stored in MongoDB, so no file storage is needed and they survive a redeploy.
+
 ## How attendance works
 
 - Employees check in and out from their own page, as many times a day as they need. The server sets
@@ -91,7 +101,28 @@ are skipped when it is not set.
   a second device cannot check in twice.
 - A session that crosses midnight belongs to the day of its check-in, in the business timezone.
 - Each session counts in whole minutes. An open session counts as zero until check-out.
-- A forgotten session stays open until the employee checks out, even on a later day.
+- A forgotten session stays open until the employee checks out, or an administrator corrects it.
+
+## How required hours work
+
+- An administrator sets the hours an employee should work per day on the employee's profile. The
+  default is 8 hours.
+- **Set required hours** on the employee list changes all employees at once, including deactivated
+  ones. It replaces hours set for one person from the chosen date. Employees added later start at
+  the default.
+- Every change has a start date. It applies from that day on and replaces changes planned after it,
+  so earlier days keep the hours that applied to them.
+- The report and the employee's own history show overtime and missing hours for each attended day.
+  Today and days with an open session are not compared yet. Days without a check-in are not counted
+  as missing, because the app does not know about weekends, holidays or leave.
+
+## How corrections work
+
+- From the attendance report, an administrator can correct the times of a session or add a missing
+  one. A reason is required, and the employee sees it next to the session.
+- Every correction keeps the times it replaced, who made it and when. Nothing is overwritten.
+- Times are entered in the business timezone. They cannot be in the future, last more than 24 hours
+  or overlap another session of the same employee. A closed session cannot be reopened.
 
 ## How the attendance report works
 

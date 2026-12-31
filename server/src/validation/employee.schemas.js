@@ -23,3 +23,16 @@ export const updateEmployeeSchema = createEmployeeSchema.partial();
 export const employeeStatusSchema = z.object({
   isActive: z.boolean('Choose whether the account is active.'),
 });
+
+const HOURS_MESSAGE = 'Enter between 0.25 and 24 hours, in steps of 0.25.';
+const DATE_MESSAGE = 'Enter the date from which this applies.';
+
+export const requiredHoursSchema = z.object({
+  // Quarter hours, so that the value is always a whole number of minutes.
+  hoursPerDay: z
+    .number(HOURS_MESSAGE)
+    .min(0.25, HOURS_MESSAGE)
+    .max(24, HOURS_MESSAGE)
+    .multipleOf(0.25, HOURS_MESSAGE),
+  fromDate: z.iso.date(DATE_MESSAGE).startsWith('20', DATE_MESSAGE),
+});

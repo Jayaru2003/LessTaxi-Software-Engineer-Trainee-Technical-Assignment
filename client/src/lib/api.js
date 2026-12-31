@@ -8,15 +8,17 @@ export class RequestError extends Error {
   }
 }
 
-// For client components. Sends JSON to the API and returns the JSON reply.
+// For client components. Sends JSON, or a file as it is, and returns the JSON reply.
 export async function apiRequest(path, { method = "GET", body } = {}) {
+  const isFile = body instanceof Blob;
+  const contentType = isFile ? body.type : "application/json";
   let response;
   let data = null;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body ? { "Content-Type": contentType } : undefined,
+      body: body && !isFile ? JSON.stringify(body) : body,
     });
     if (response.status !== 204) data = await response.json();
   } catch {

@@ -3,6 +3,7 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 import { AttendanceSession } from '../src/models/AttendanceSession.js';
+import { EmployeePhoto } from '../src/models/EmployeePhoto.js';
 import { User } from '../src/models/User.js';
 
 const databaseUri = process.env.MONGODB_URI;
@@ -23,6 +24,7 @@ export async function connectTestDatabase(name) {
 export async function clearTestDatabase() {
   await User.deleteMany({});
   await AttendanceSession.deleteMany({});
+  await EmployeePhoto.deleteMany({});
   await mongoose.connection.collection('counters').deleteMany({}); // restart employee IDs
 }
 

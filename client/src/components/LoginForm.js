@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { homePathFor } from "@/lib/routes";
+import PasswordField from "./PasswordField";
 import { Button, ErrorMessage, TextField } from "./ui";
 
 export default function LoginForm() {
@@ -29,7 +30,7 @@ export default function LoginForm() {
   }
 
   return (
-    <form method="post" onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
       <ErrorMessage>{error?.message}</ErrorMessage>
       <TextField
         label="Email"
@@ -38,10 +39,9 @@ export default function LoginForm() {
         autoComplete="username"
         error={error?.fields.email}
       />
-      <TextField
+      <PasswordField
         label="Password"
         name="password"
-        type="password"
         autoComplete="current-password"
         error={error?.fields.password}
       />

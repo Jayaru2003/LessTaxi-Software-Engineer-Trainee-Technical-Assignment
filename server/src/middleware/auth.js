@@ -1,4 +1,4 @@
-import { User } from '../models/User.js';
+import { ROLES, User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { COOKIE_NAME, readAuthToken } from '../utils/authToken.js';
 
@@ -14,6 +14,13 @@ export async function requireAuth(req, res, next) {
 
   req.user = user;
   next();
+}
+
+// Use after requireAuth on routes with an employee's :id. Employees must be asking
+// about themselves.
+export function requireSelfOrAdmin(req, res, next) {
+  const isSelf = req.params.id === req.user.id;
+  requireRole(isSelf ? req.user.role : ROLES.ADMIN)(req, res, next);
 }
 
 // Use after requireAuth. Also blocks anyone still using a temporary password.

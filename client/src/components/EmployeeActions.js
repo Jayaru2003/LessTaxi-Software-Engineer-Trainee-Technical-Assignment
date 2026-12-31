@@ -67,11 +67,18 @@ export default function EmployeeActions({ employee }) {
   return (
     <section
       aria-labelledby="account-heading"
-      className="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6"
+      className="space-y-4 rounded-xl border border-line bg-white p-6"
     >
-      <h2 id="account-heading" className="text-lg font-semibold">
+      <h2 id="account-heading" className="font-display text-xl font-semibold">
         Account access
       </h2>
+      <p className="text-sm text-muted">
+        {employee.isActive
+          ? employee.mustChangePassword
+            ? "Can log in. Still using a temporary password."
+            : "Can log in with their own password."
+          : "Cannot log in until the account is reactivated."}
+      </p>
       <ErrorMessage>{error}</ErrorMessage>
       {newPassword && (
         <TemporaryPassword
@@ -82,9 +89,9 @@ export default function EmployeeActions({ employee }) {
       )}
 
       {confirmation ? (
-        <div>
-          <p className="font-medium">{confirmation.question}</p>
-          <p className="mt-1 text-sm text-slate-600">{confirmation.detail}</p>
+        <div className="rounded-lg bg-canvas p-4">
+          <p className="font-semibold">{confirmation.question}</p>
+          <p className="mt-1 text-sm text-muted">{confirmation.detail}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button
               variant="danger"
