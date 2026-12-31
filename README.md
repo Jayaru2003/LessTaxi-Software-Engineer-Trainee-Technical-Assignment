@@ -3,8 +3,8 @@
 A web app where administrators manage employees and review attendance, and employees record their own
 working hours. See [PLAN.md](PLAN.md) for the design and progress.
 
-**Status:** steps 1 to 4 of 7 (foundation, authentication, employee management and attendance) are
-in place. The administrator's attendance report is not built yet.
+**Status:** steps 1 to 6 of 7 (foundation, authentication, employee management, attendance, the
+attendance report and polish) are in place. Deployment is still to do.
 
 ## Requirements
 
@@ -71,6 +71,8 @@ are skipped when it is not set.
 - A user with a temporary password can only change it or log out. The API enforces this.
 - Changing a password logs out the user's other devices.
 - After 10 failed logins for one email from one address, further attempts are blocked for 15 minutes.
+  The same limit applies to wrong current passwords when changing a password.
+- Pages send security headers, including a Content Security Policy, and cannot be framed by other sites.
 
 ## How employee accounts work
 
@@ -90,3 +92,10 @@ are skipped when it is not set.
 - A session that crosses midnight belongs to the day of its check-in, in the business timezone.
 - Each session counts in whole minutes. An open session counts as zero until check-out.
 - A forgotten session stays open until the employee checks out, even on a later day.
+
+## How the attendance report works
+
+- An administrator picks an employee and a month under **Reports**, or opens the report from the
+  employee's profile. Deactivated employees can still be chosen.
+- It lists every session with daily totals and a monthly total. Employees see the same figures in
+  their own history, because both use the same calculation.
