@@ -3,8 +3,8 @@
 A web app where administrators manage employees and review attendance, and employees record their own
 working hours. See [PLAN.md](PLAN.md) for the design and progress.
 
-**Status:** steps 1 to 3 of 7 (foundation, authentication and employee management) are in place.
-Attendance and reports are not built yet.
+**Status:** steps 1 to 4 of 7 (foundation, authentication, employee management and attendance) are
+in place. The administrator's attendance report is not built yet.
 
 ## Requirements
 
@@ -27,6 +27,7 @@ fill in the values:
 | --- | --- | --- |
 | `server/.env` | `NODE_ENV` | `development` or `production` |
 | `server/.env` | `PORT` | API port, default `5000` |
+| `server/.env` | `BUSINESS_TIME_ZONE` | Decides which day a check-in belongs to, default `Asia/Colombo` |
 | `server/.env` | `MONGODB_URI` | MongoDB Atlas connection string (required) |
 | `server/.env` | `JWT_SECRET` | Signs login tokens, at least 32 characters (required) |
 | `server/.env` | `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | First administrator account |
@@ -79,3 +80,13 @@ are skipped when it is not set.
   stored, so if it is lost, reset the password again.
 - Deactivating an account logs the employee out immediately and keeps their records. After
   reactivation they log in again with the same password.
+
+## How attendance works
+
+- Employees check in and out from their own page, as many times a day as they need. The server sets
+  every time and takes the employee from the login, never from the request.
+- Only one session can be open at a time. A unique database index enforces this, so a double click or
+  a second device cannot check in twice.
+- A session that crosses midnight belongs to the day of its check-in, in the business timezone.
+- Each session counts in whole minutes. An open session counts as zero until check-out.
+- A forgotten session stays open until the employee checks out, even on a later day.
