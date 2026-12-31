@@ -1,17 +1,55 @@
-// Small building blocks shared by every form.
+import Link from "next/link";
+
+// Small building blocks shared by every page.
+
+const buttonBase =
+  "min-h-11 rounded-md px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900 disabled:cursor-not-allowed disabled:opacity-60";
+
+const buttonColors = {
+  primary: "bg-blue-900 text-white hover:bg-blue-800",
+  secondary:
+    "border border-slate-300 bg-white text-slate-800 hover:bg-slate-100",
+  danger: "bg-red-700 text-white hover:bg-red-800",
+};
 
 export function Button({ variant = "primary", className = "", ...props }) {
-  const colors = {
-    primary: "bg-blue-900 text-white hover:bg-blue-800",
-    secondary:
-      "border border-slate-300 bg-white text-slate-800 hover:bg-slate-100",
-  };
   return (
     <button
       type="button"
-      className={`min-h-11 rounded-md px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900 disabled:cursor-not-allowed disabled:opacity-60 ${colors[variant]} ${className}`}
+      className={`${buttonBase} ${buttonColors[variant]} ${className}`}
       {...props}
     />
+  );
+}
+
+// A link that looks like a button, for moving to another page.
+export function ButtonLink({ variant = "primary", className = "", ...props }) {
+  return (
+    <Link
+      className={`inline-flex items-center justify-center ${buttonBase} ${buttonColors[variant]} ${className}`}
+      {...props}
+    />
+  );
+}
+
+export function BackLink({ href, children }) {
+  return (
+    <Link
+      href={href}
+      className="text-sm text-blue-900 underline underline-offset-4"
+    >
+      {children}
+    </Link>
+  );
+}
+
+export function StatusBadge({ isActive }) {
+  return (
+    <span
+      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${isActive ? "bg-green-100 text-green-800" : "bg-slate-200 text-slate-700"}`}
+    >
+      {isActive ? "Active" : "Deactivated"}
+    </span>
   );
 }
 

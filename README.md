@@ -3,8 +3,8 @@
 A web app where administrators manage employees and review attendance, and employees record their own
 working hours. See [PLAN.md](PLAN.md) for the design and progress.
 
-**Status:** steps 1 and 2 of 7 (foundation and authentication) are in place. Employee management,
-attendance and reports are not built yet.
+**Status:** steps 1 to 3 of 7 (foundation, authentication and employee management) are in place.
+Attendance and reports are not built yet.
 
 ## Requirements
 
@@ -70,3 +70,12 @@ are skipped when it is not set.
 - A user with a temporary password can only change it or log out. The API enforces this.
 - Changing a password logs out the user's other devices.
 - After 10 failed logins for one email from one address, further attempts are blocked for 15 minutes.
+
+## How employee accounts work
+
+- Only administrators can list, add, edit or deactivate employees. The API checks this on every route.
+- Each employee gets the next ID (`EMP-0001`, `EMP-0002`, ...) from the server. IDs are never reused.
+- Adding an employee or resetting a password shows a temporary password once. Only its hash is
+  stored, so if it is lost, reset the password again.
+- Deactivating an account logs the employee out immediately and keeps their records. After
+  reactivation they log in again with the same password.

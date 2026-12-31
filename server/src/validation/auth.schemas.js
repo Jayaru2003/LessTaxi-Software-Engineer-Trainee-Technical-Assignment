@@ -2,12 +2,14 @@ import { z } from 'zod';
 
 const MAX_PASSWORD_BYTES = 72; // bcrypt ignores anything beyond this
 
+export const emailSchema = z
+  .string('Enter an email address.')
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Enter a valid email address.'));
+
 export const loginSchema = z.object({
-  email: z
-    .string('Enter your email address.')
-    .trim()
-    .toLowerCase()
-    .pipe(z.email('Enter a valid email address.')),
+  email: emailSchema,
   password: z.string('Enter your password.').min(1, 'Enter your password.'),
 });
 
