@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment files (keep the examples)
+.env
+.env.*
+!.env.example
+
+# Build and test output
+.next/
+out/
+build/
+coverage/
+
+# Logs
+*.log
+
+# Editor, tool and system files
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
