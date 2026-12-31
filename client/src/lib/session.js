@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { API_URL } from "./config.mjs";
 import { homePathFor } from "./routes";
 
@@ -24,4 +24,17 @@ export async function requireUser(role) {
   if (!user) redirect("/login");
   if (user.mustChangePassword || user.role !== role) redirect(homePathFor(user));
   return user;
+}
+
+// For server components. Reads data from the API as the logged-in user.
+export async function apiGet(path) {
+  const cookieStore = await cookies();
+  const response = await fetch(`${API_URL}/api${path}`, {
+    headers: { Cookie: cookieStore.toString() },
+    cache: "no-store",
+  });
+  if (response.status === 401) redirect("/login");
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error(`The API returned ${response.status}`);
+  return response.json();
 }

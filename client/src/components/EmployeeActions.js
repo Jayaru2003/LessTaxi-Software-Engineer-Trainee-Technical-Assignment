@@ -1,0 +1,132 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { apiRequest } from "@/lib/api";
+import TemporaryPassword from "./TemporaryPassword";
+import { Button, ErrorMessage } from "./ui";
+
+// Account actions on the profile page. Those that log the employee out ask first.
+export default function EmployeeActions({ employee }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(null); // "deactivate", "reset" or null
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [newPassword, setNewPassword] = useState(null);
+
+  async function run(action) {
+    setError(null);
+    setIsBusy(true);
+    try {
+      await action();
+      setConfirming(null);
+      router.refresh(); // reload the details shown above
+    } catch (requestError) {
+      if (requestError.code === "NOT_AUTHENTICATED") router.replace("/login");
+      else setError(requestError.message);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  const setActive = (isActive) =>
+    run(() =>
+      apiRequest(`/employees/${employee.id}/status`, {
+        method: "PATCH",
+        body: { isActive },
+      }),
+    );
+
+  const resetPassword = () =>
+    run(async () => {
+      const { temporaryPassword } = await apiRequest(
+        `/employees/${employee.id}/reset-password`,
+        { method: "POST" },
+      );
+      setNewPassword(temporaryPassword);
+    });
+
+  const confirmations = {
+    deactivate: {
+      question: `Deactivate ${employee.fullName}?`,
+      detail:
+        "They will be logged out now and cannot log in until you reactivate them. Their records are kept.",
+      label: "Deactivate",
+      onConfirm: () => setActive(false),
+    },
+    reset: {
+      question: `Reset the password for ${employee.fullName}?`,
+      detail:
+        "Their current password stops working and they will be logged out. You will get a new temporary password to share.",
+      label: "Reset password",
+      onConfirm: resetPassword,
+    },
+  };
+  const confirmation = confirmations[confirming];
+
+  return (
+    <section
+      aria-labelledby="account-heading"
+      className="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6"
+    >
+      <h2 id="account-heading" className="text-lg font-semibold">
+        Account access
+      </h2>
+      <ErrorMessage>{error}</ErrorMessage>
+      {newPassword && (
+        <TemporaryPassword
+          title="The password was reset"
+          email={employee.email}
+          password={newPassword}
+        />
+      )}
+
+      {confirmation ? (
+        <div>
+          <p className="font-medium">{confirmation.question}</p>
+          <p className="mt-1 text-sm text-slate-600">{confirmation.detail}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button
+              variant="danger"
+              disabled={isBusy}
+              onClick={confirmation.onConfirm}
+            >
+              {isBusy ? "Working…" : confirmation.label}
+            </Button>
+            <Button
+              variant="secondary"
+              autoFocus
+              disabled={isBusy}
+              onClick={() => setConfirming(null)}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="secondary"
+            disabled={isBusy}
+            onClick={() => setConfirming("reset")}
+          >
+            Reset password
+          </Button>
+          {employee.isActive ? (
+            <Button
+              variant="secondary"
+              disabled={isBusy}
+              onClick={() => setConfirming("deactivate")}
+            >
+              Deactivate
+            </Button>
+          ) : (
+            <Button disabled={isBusy} onClick={() => setActive(true)}>
+              Reactivate
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
