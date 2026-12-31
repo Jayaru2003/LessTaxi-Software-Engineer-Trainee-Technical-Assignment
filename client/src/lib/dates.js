@@ -29,6 +29,16 @@ export function formatDate(date) {
   });
 }
 
+// Takes a calendar date and includes the year, such as "31 Dec 2026".
+export function formatFullDate(date) {
+  return format(`${date}T00:00:00Z`, {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 // Takes a month such as "2026-12".
 export function formatMonth(month) {
   return format(`${month}-01T00:00:00Z`, {

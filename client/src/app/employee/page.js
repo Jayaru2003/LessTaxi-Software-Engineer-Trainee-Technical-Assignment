@@ -37,7 +37,14 @@ export default async function EmployeePage({ searchParams }) {
 }
 
 function Today({ today }) {
-  const { date, timeZone, openSession, sessions, workedMinutes } = today;
+  const {
+    date,
+    timeZone,
+    openSession,
+    sessions,
+    workedMinutes,
+    requiredMinutes,
+  } = today;
   // A session left open on an earlier day is not in today's list.
   const startedEarlier = openSession !== null && openSession.workDate !== date;
   const ribbonSessions = startedEarlier ? [openSession, ...sessions] : sessions;
@@ -79,7 +86,12 @@ function Today({ today }) {
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-x-12 gap-y-6 sm:grid-cols-[auto_auto_minmax(0,1fr)]">
-          <Figure label="Completed today">{formatDuration(workedMinutes)}</Figure>
+          <Figure label="Completed today">
+            {formatDuration(workedMinutes)}{" "}
+            <span className="text-base font-medium whitespace-nowrap text-lilac">
+              of {formatDuration(requiredMinutes)}
+            </span>
+          </Figure>
           {openSession && (
             <Figure label="This session">
               <Elapsed since={openSession.checkInAt} />

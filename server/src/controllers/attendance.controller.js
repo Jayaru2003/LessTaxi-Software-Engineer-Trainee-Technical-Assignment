@@ -3,6 +3,7 @@ import { AttendanceSession, SESSION_STATUS } from '../models/AttendanceSession.j
 import { ApiError } from '../utils/ApiError.js';
 import { toWorkDate } from '../utils/dates.js';
 import { getMonthlyAttendance, totalMinutes } from '../utils/monthlyAttendance.js';
+import { requiredMinutesOn } from '../utils/requiredHours.js';
 
 // The employee always comes from the login (req.user), never from the request itself.
 
@@ -54,9 +55,10 @@ export async function getToday(req, res) {
     openSession: openSession?.toPublic() ?? null,
     sessions: sessions.map((session) => session.toPublic()),
     workedMinutes: totalMinutes(sessions),
+    requiredMinutes: requiredMinutesOn(req.user, today),
   });
 }
 
 export async function getHistory(req, res) {
-  res.json(await getMonthlyAttendance(req.user._id, req.query.month));
+  res.json(await getMonthlyAttendance(req.user, req.query.month));
 }
