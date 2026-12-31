@@ -1,22 +1,23 @@
-import { Geist } from "next/font/google";
+import { Figtree, Gabarito } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
+const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
 export const metadata = {
   title: "HR & Attendance",
   description: "Manage employees and record working hours",
 };
 
+export const viewport = { themeColor: "#3d1f4d" };
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} antialiased`}>
-      <body className="min-h-dvh bg-slate-50 font-sans text-slate-900">
-        {children}
-      </body>
+    <html
+      lang="en"
+      className={`${figtree.variable} ${gabarito.variable} antialiased`}
+    >
+      <body className="min-h-dvh bg-canvas font-sans text-ink">{children}</body>
     </html>
   );
 }

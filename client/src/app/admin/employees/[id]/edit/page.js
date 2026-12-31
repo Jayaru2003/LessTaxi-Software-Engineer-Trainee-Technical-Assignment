@@ -1,6 +1,6 @@
 import AppShell from "@/components/AppShell";
 import EmployeeForm from "@/components/EmployeeForm";
-import { BackLink } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { apiGet, requireUser } from "@/lib/session";
 
 export const metadata = { title: "Edit employee | HR & Attendance" };
@@ -12,15 +12,14 @@ export default async function EditEmployeePage({ params }) {
 
   return (
     <AppShell user={user}>
-      <h1 className="mb-6 text-2xl font-semibold break-words">
-        Edit {employee.fullName}
-      </h1>
+      <PageHeader
+        title={`Edit ${employee.fullName}`}
+        back={{
+          href: `/admin/employees/${employee.id}`,
+          label: "Employee profile",
+        }}
+      />
       <EmployeeForm employee={employee} />
-      <p className="mt-6">
-        <BackLink href={`/admin/employees/${employee.id}`}>
-          Cancel and go back
-        </BackLink>
-      </p>
     </AppShell>
   );
 }

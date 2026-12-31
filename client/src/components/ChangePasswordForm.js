@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiRequest, RequestError } from "@/lib/api";
 import { homePathFor } from "@/lib/routes";
-import { Button, ErrorMessage, TextField } from "./ui";
+import PasswordField from "./PasswordField";
+import { Button, ErrorMessage } from "./ui";
 
 export default function ChangePasswordForm({ isTemporary }) {
   const router = useRouter();
@@ -45,27 +46,24 @@ export default function ChangePasswordForm({ isTemporary }) {
   }
 
   return (
-    <form method="post" onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
       <ErrorMessage>{error?.message}</ErrorMessage>
-      <TextField
+      <PasswordField
         label={isTemporary ? "Temporary password" : "Current password"}
         name="currentPassword"
-        type="password"
         autoComplete="current-password"
         error={error?.fields.currentPassword}
       />
-      <TextField
+      <PasswordField
         label="New password"
         name="newPassword"
-        type="password"
         autoComplete="new-password"
         hint="At least 8 characters, with a letter and a number."
         error={error?.fields.newPassword}
       />
-      <TextField
+      <PasswordField
         label="Confirm new password"
         name="confirmPassword"
-        type="password"
         autoComplete="new-password"
         error={error?.fields.confirmPassword}
       />

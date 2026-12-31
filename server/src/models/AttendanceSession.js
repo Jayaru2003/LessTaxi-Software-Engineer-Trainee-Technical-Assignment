@@ -2,6 +2,20 @@ import mongoose from 'mongoose';
 
 export const SESSION_STATUS = Object.freeze({ OPEN: 'open', CLOSED: 'closed' });
 
+// One change by an administrator, with the times it replaced.
+// `previous` is missing when the administrator added the whole session.
+const correctionSchema = new mongoose.Schema(
+  {
+    correctedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    correctedAt: { type: Date, required: true },
+    reason: { type: String, required: true },
+    previous: {
+      type: new mongoose.Schema({ checkInAt: Date, checkOutAt: Date }, { _id: false }),
+    },
+  },
+  { _id: false },
+);
+
 const attendanceSessionSchema = new mongoose.Schema(
   {
     employee: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -15,6 +29,7 @@ const attendanceSessionSchema = new mongoose.Schema(
       default: SESSION_STATUS.OPEN,
       required: true,
     },
+    corrections: [correctionSchema], // oldest first, never edited or removed
   },
   { timestamps: true },
 );
@@ -42,6 +57,8 @@ attendanceSessionSchema.methods.toPublic = function toPublic() {
     checkOutAt: this.checkOutAt ?? null,
     status: this.status,
     workedMinutes: this.workedMinutes(),
+    // Employees see this too, so a change to their hours is never silent.
+    correctionReason: this.corrections.at(-1)?.reason ?? null,
   };
 };
 

@@ -91,7 +91,15 @@ are skipped when it is not set.
   a second device cannot check in twice.
 - A session that crosses midnight belongs to the day of its check-in, in the business timezone.
 - Each session counts in whole minutes. An open session counts as zero until check-out.
-- A forgotten session stays open until the employee checks out, even on a later day.
+- A forgotten session stays open until the employee checks out, or an administrator corrects it.
+
+## How corrections work
+
+- From the attendance report, an administrator can correct the times of a session or add a missing
+  one. A reason is required, and the employee sees it next to the session.
+- Every correction keeps the times it replaced, who made it and when. Nothing is overwritten.
+- Times are entered in the business timezone. They cannot be in the future, last more than 24 hours
+  or overlap another session of the same employee. A closed session cannot be reopened.
 
 ## How the attendance report works
 
