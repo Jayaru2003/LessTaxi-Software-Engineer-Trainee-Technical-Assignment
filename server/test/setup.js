@@ -1,5 +1,6 @@
 // Import this first in every test file: it sets the environment before the app loads.
 import 'dotenv/config';
+import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 import { User } from '../src/models/User.js';
 
@@ -20,6 +21,7 @@ export async function connectTestDatabase(name) {
 
 export async function clearTestDatabase() {
   await User.deleteMany({});
+  await mongoose.connection.collection('counters').deleteMany({}); // restart employee IDs
 }
 
 export { disconnectDatabase };

@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
+import employeeRoutes from './routes/employee.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 // Builds the app without starting it, so tests can use it without a port.
@@ -22,6 +23,7 @@ export function createApp() {
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', createAuthRoutes());
+  app.use('/api/employees', employeeRoutes);
 
   // These must stay last: unknown routes first, then every error.
   app.use(notFound);
