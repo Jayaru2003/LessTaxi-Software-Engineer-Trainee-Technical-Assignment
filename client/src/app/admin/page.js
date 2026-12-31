@@ -1,7 +1,8 @@
 import Form from "next/form";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
-import { Button, ButtonLink, StatusBadge } from "@/components/ui";
+import SubmitButton from "@/components/SubmitButton";
+import { ButtonLink, StatusBadge } from "@/components/ui";
 import { apiGet, requireUser } from "@/lib/session";
 
 export const metadata = { title: "Employees | HR & Attendance" };
@@ -30,12 +31,10 @@ export default async function AdminPage({ searchParams }) {
           defaultValue={search}
           maxLength={100}
           aria-label="Search employees"
-          placeholder="Name, ID, email or department"
+          placeholder="Name, ID or department"
           className="h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-base focus:outline-2 focus:outline-blue-900 sm:max-w-sm"
         />
-        <Button type="submit" variant="secondary">
-          Search
-        </Button>
+        <SubmitButton variant="secondary">Search</SubmitButton>
         {search && (
           <ButtonLink href="/admin" variant="secondary">
             Clear

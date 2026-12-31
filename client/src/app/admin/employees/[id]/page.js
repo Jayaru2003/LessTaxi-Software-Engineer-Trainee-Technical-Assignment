@@ -33,12 +33,20 @@ export default async function EmployeePage({ params }) {
           </h1>
           <StatusBadge isActive={employee.isActive} />
         </div>
-        <ButtonLink
-          href={`/admin/employees/${employee.id}/edit`}
-          variant="secondary"
-        >
-          Edit details
-        </ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink
+            href={`/admin/reports?employee=${employee.id}`}
+            variant="secondary"
+          >
+            Attendance report
+          </ButtonLink>
+          <ButtonLink
+            href={`/admin/employees/${employee.id}/edit`}
+            variant="secondary"
+          >
+            Edit details
+          </ButtonLink>
+        </div>
       </div>
 
       <dl className="mt-6 grid gap-x-8 gap-y-4 rounded-lg border border-slate-200 bg-white p-6 sm:grid-cols-2">

@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import * as auth from '../controllers/auth.controller.js';
 import { requireAuth } from '../middleware/auth.js';
-import { createLoginLimiter } from '../middleware/loginLimiter.js';
+import { createChangePasswordLimiter, createLoginLimiter } from '../middleware/passwordLimiter.js';
 import { validateBody } from '../middleware/validate.js';
 import { changePasswordSchema, loginSchema } from '../validation/auth.schemas.js';
 
-// Built per app, so each app instance gets its own login limiter.
+// Built per app, so each app instance gets its own limiters.
 export function createAuthRoutes() {
   const router = Router();
 
@@ -16,6 +16,7 @@ export function createAuthRoutes() {
     '/change-password',
     requireAuth,
     validateBody(changePasswordSchema),
+    createChangePasswordLimiter(),
     auth.changePassword,
   );
 

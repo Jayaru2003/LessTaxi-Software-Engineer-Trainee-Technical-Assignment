@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkLabel from "./LinkLabel";
 
 // Small building blocks shared by every page.
 
@@ -23,12 +24,19 @@ export function Button({ variant = "primary", className = "", ...props }) {
 }
 
 // A link that looks like a button, for moving to another page.
-export function ButtonLink({ variant = "primary", className = "", ...props }) {
+export function ButtonLink({
+  variant = "primary",
+  className = "",
+  children,
+  ...props
+}) {
   return (
     <Link
       className={`inline-flex items-center justify-center ${buttonBase} ${buttonColors[variant]} ${className}`}
       {...props}
-    />
+    >
+      <LinkLabel>{children}</LinkLabel>
+    </Link>
   );
 }
 
@@ -36,7 +44,7 @@ export function BackLink({ href, children }) {
   return (
     <Link
       href={href}
-      className="text-sm text-blue-900 underline underline-offset-4"
+      className="inline-flex min-h-11 items-center text-sm text-blue-900 underline underline-offset-4"
     >
       {children}
     </Link>

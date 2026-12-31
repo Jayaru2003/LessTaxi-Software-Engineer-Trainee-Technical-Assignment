@@ -54,7 +54,7 @@ describe('auth with a database', needsDatabase, () => {
   });
   beforeEach(async () => {
     await clearTestDatabase();
-    app = createApp(); // a fresh login limiter for each test
+    app = createApp(); // fresh limiters for each test
   });
   after(async () => {
     await clearTestDatabase();
@@ -183,6 +183,21 @@ describe('auth with a database', needsDatabase, () => {
       assert.equal((await login(request(app), 'Wrong1234')).status, 401);
     }
     assert.equal((await login(request(app))).status, 429);
+  });
+
+  test('guessing the current password is blocked after repeated failures', async () => {
+    await createUser();
+    const agent = request.agent(app);
+    await login(agent);
+    const change = (currentPassword) =>
+      agent
+        .post('/api/auth/change-password')
+        .send({ currentPassword, newPassword: NEW_PASSWORD });
+
+    for (let i = 0; i < 10; i += 1) {
+      assert.equal((await change('Wrong1234')).status, 400);
+    }
+    assert.equal((await change(PASSWORD)).status, 429);
   });
 
   test('two accounts cannot share an email', async () => {

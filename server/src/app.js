@@ -6,6 +6,7 @@ import attendanceRoutes from './routes/attendance.routes.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
 import employeeRoutes from './routes/employee.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import reportRoutes from './routes/report.routes.js';
 
 // Builds the app without starting it, so tests can use it without a port.
 export function createApp() {
@@ -26,6 +27,7 @@ export function createApp() {
   app.use('/api/auth', createAuthRoutes());
   app.use('/api/employees', employeeRoutes);
   app.use('/api/attendance', attendanceRoutes);
+  app.use('/api/reports', reportRoutes);
 
   // These must stay last: unknown routes first, then every error.
   app.use(notFound);

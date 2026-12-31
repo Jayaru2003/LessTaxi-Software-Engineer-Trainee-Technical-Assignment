@@ -26,9 +26,15 @@ export default function AttendanceButton({ isCheckedIn }) {
         return;
       }
       setError(requestError.message);
+      // No code means no answer from the API. Refreshing would fail as well, and
+      // replace this page with the browser's own error page.
+      if (!requestError.code) {
+        setIsSending(false);
+        return;
+      }
     }
     setIsSending(false);
-    // Also after an error: another tab or device may have changed the state.
+    // Also after a refusal: another tab or device may have changed the state.
     startRefresh(() => router.refresh());
   }
 

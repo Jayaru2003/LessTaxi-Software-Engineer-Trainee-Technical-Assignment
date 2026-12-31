@@ -36,6 +36,12 @@ async function updateEmployee(id, update) {
   return employee;
 }
 
+export async function findEmployee(id) {
+  const employee = await User.findOne(employeeFilter(id));
+  if (!employee) throw employeeNotFound();
+  return employee;
+}
+
 export async function listEmployees(req, res) {
   const filter = { role: ROLES.EMPLOYEE };
 
@@ -75,8 +81,7 @@ export async function createEmployee(req, res) {
 }
 
 export async function getEmployee(req, res) {
-  const employee = await User.findOne(employeeFilter(req.params.id));
-  if (!employee) throw employeeNotFound();
+  const employee = await findEmployee(req.params.id);
   res.json({ employee: employee.toPublic() });
 }
 

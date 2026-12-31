@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import AuthCard from "@/components/AuthCard";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
 import LogoutButton from "@/components/LogoutButton";
+import { BackLink } from "@/components/ui";
 import { homePathFor } from "@/lib/routes";
 import { getCurrentUser } from "@/lib/session";
 
@@ -26,12 +26,7 @@ export default async function ChangePasswordPage() {
         {user.mustChangePassword ? (
           <LogoutButton />
         ) : (
-          <Link
-            href={homePathFor(user)}
-            className="text-blue-900 underline underline-offset-4"
-          >
-            Cancel
-          </Link>
+          <BackLink href={homePathFor(user)}>Cancel</BackLink>
         )}
       </div>
     </AuthCard>
