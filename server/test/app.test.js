@@ -1,9 +1,10 @@
+import './setup.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import express from 'express';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { errorHandler } from '../src/middleware/errorHandler.js';
-import express from 'express';
 
 const app = createApp();
 
@@ -26,6 +27,16 @@ test('malformed JSON returns 400', async () => {
     .send('{"broken"');
   assert.equal(res.status, 400);
   assert.equal(res.body.error.code, 'INVALID_JSON');
+});
+
+test('other malformed requests return 4xx, not 500', async () => {
+  const encoding = await request(app)
+    .post('/api/health')
+    .set('Content-Type', 'application/json')
+    .set('Content-Encoding', 'nonsense')
+    .send('{}');
+  assert.equal(encoding.status, 415);
+  assert.equal(encoding.body.error.code, 'BAD_REQUEST');
 });
 
 test('unexpected errors return a generic 500 without internal details', async (t) => {

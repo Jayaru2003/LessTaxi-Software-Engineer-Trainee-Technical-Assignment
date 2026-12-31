@@ -1,0 +1,114 @@
+import mongoose from 'mongoose';
+import { nextEmployeeId } from '../models/Counter.js';
+import { ROLES, User } from '../models/User.js';
+import { ApiError } from '../utils/ApiError.js';
+import { generateTemporaryPassword, hashPassword } from '../utils/password.js';
+
+const MAX_SEARCH_LENGTH = 100;
+const SEARCH_FIELDS = ['employeeId', 'fullName', 'email', 'phone', 'department', 'designation'];
+
+// Every query includes the role, so these routes can never touch an administrator.
+function employeeFilter(id) {
+  if (!mongoose.isValidObjectId(id)) throw employeeNotFound();
+  return { _id: id, role: ROLES.EMPLOYEE };
+}
+
+function employeeNotFound() {
+  return new ApiError(404, 'EMPLOYEE_NOT_FOUND', 'This employee does not exist.');
+}
+
+function emailTaken() {
+  const message = 'Another account already uses this email.';
+  return new ApiError(409, 'EMAIL_TAKEN', message, { email: message });
+}
+
+// The unique index has the final say when two requests use the same email at once.
+function translateDuplicateEmail(error) {
+  return error.code === 11000 && error.keyPattern?.email ? emailTaken() : error;
+}
+
+async function updateEmployee(id, update) {
+  const employee = await User.findOneAndUpdate(employeeFilter(id), update, {
+    returnDocument: 'after',
+    runValidators: true,
+  });
+  if (!employee) throw employeeNotFound();
+  return employee;
+}
+
+export async function findEmployee(id) {
+  const employee = await User.findOne(employeeFilter(id));
+  if (!employee) throw employeeNotFound();
+  return employee;
+}
+
+export async function listEmployees(req, res) {
+  const filter = { role: ROLES.EMPLOYEE };
+
+  const { search } = req.query;
+  if (typeof search === 'string' && search.trim()) {
+    // Escaped, so characters such as "." and "(" are matched literally.
+    const text = search.trim().slice(0, MAX_SEARCH_LENGTH);
+    const pattern = new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    filter.$or = SEARCH_FIELDS.map((field) => ({ [field]: pattern }));
+  }
+
+  const employees = await User.find(filter).sort({ employeeId: 1 });
+  res.json({ employees: employees.map((employee) => employee.toPublic()) });
+}
+
+export async function createEmployee(req, res) {
+  // Checked first so that an ordinary duplicate does not use up an employee ID.
+  if (await User.exists({ email: req.body.email })) throw emailTaken();
+
+  const temporaryPassword = generateTemporaryPassword();
+  const passwordHash = await hashPassword(temporaryPassword);
+  let employee;
+  try {
+    employee = await User.create({
+      ...req.body,
+      employeeId: await nextEmployeeId(),
+      role: ROLES.EMPLOYEE,
+      passwordHash,
+      mustChangePassword: true,
+    });
+  } catch (error) {
+    throw translateDuplicateEmail(error);
+  }
+
+  // The only time this password can be seen: just its hash is stored.
+  res.status(201).json({ employee: employee.toPublic(), temporaryPassword });
+}
+
+export async function getEmployee(req, res) {
+  const employee = await findEmployee(req.params.id);
+  res.json({ employee: employee.toPublic() });
+}
+
+export async function editEmployee(req, res) {
+  try {
+    const employee = await updateEmployee(req.params.id, { $set: req.body });
+    res.json({ employee: employee.toPublic() });
+  } catch (error) {
+    throw translateDuplicateEmail(error);
+  }
+}
+
+export async function setEmployeeStatus(req, res) {
+  const { isActive } = req.body;
+  const update = { $set: { isActive } };
+  // Without this, logins from before the deactivation would work again on reactivation.
+  if (!isActive) update.$inc = { tokenVersion: 1 };
+
+  const employee = await updateEmployee(req.params.id, update);
+  res.json({ employee: employee.toPublic() });
+}
+
+export async function resetEmployeePassword(req, res) {
+  const temporaryPassword = generateTemporaryPassword();
+  const employee = await updateEmployee(req.params.id, {
+    $set: { passwordHash: await hashPassword(temporaryPassword), mustChangePassword: true },
+    $inc: { tokenVersion: 1 }, // log the employee out everywhere
+  });
+  res.json({ employee: employee.toPublic(), temporaryPassword });
+}

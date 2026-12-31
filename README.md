@@ -1,13 +1,14 @@
 # Mini HR & Attendance Management System
 
 A web app where administrators manage employees and review attendance, and employees record their own
-working hours. See [PLAN.md](PLAN.md) for the design and progress.
+working hours.
 
-**Status:** step 1 of 7 (foundation) is in place. Login and the HR features are not built yet.
+**Status:** authentication, employee management, attendance and the attendance report are in place.
+Deployment is still to do.
 
 ## Requirements
 
-- Node.js 20.9 or newer
+- Node.js 22 or newer
 - A MongoDB Atlas cluster (the free tier is enough)
 
 ## Setup
@@ -26,8 +27,17 @@ fill in the values:
 | --- | --- | --- |
 | `server/.env` | `NODE_ENV` | `development` or `production` |
 | `server/.env` | `PORT` | API port, default `5000` |
+| `server/.env` | `BUSINESS_TIME_ZONE` | Decides which day a check-in belongs to, default `Asia/Colombo` |
 | `server/.env` | `MONGODB_URI` | MongoDB Atlas connection string (required) |
+| `server/.env` | `JWT_SECRET` | Signs login tokens, at least 32 characters (required) |
+| `server/.env` | `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | First administrator account |
 | `client/.env.local` | `API_URL` | Address of the API, default `http://localhost:5000` |
+
+Then create the first administrator. Running this again changes nothing:
+
+```
+cd server && npm run seed:admin
+```
 
 ## Run
 
@@ -41,7 +51,7 @@ cd server && npm run dev
 cd client && npm run dev
 ```
 
-Open http://localhost:3000. The page shows whether the server and database are connected.
+Open http://localhost:3000. Log in with the administrator account from `server/.env`.
 
 ## Checks
 
@@ -49,3 +59,43 @@ Open http://localhost:3000. The page shows whether the server and database are c
 cd server && npm test
 cd client && npm run lint && npm run build
 ```
+
+The database tests use separate `hr-attendance-test-*` databases on the server in `MONGODB_URI`. They
+are skipped when it is not set.
+
+## How login works
+
+- Passwords are hashed with bcrypt. The API never returns the hash.
+- Login sets a signed JWT in an httpOnly cookie that lasts 8 hours. Page scripts cannot read it.
+- Every protected request loads the user again, so a deactivated account is locked out immediately.
+- A user with a temporary password can only change it or log out. The API enforces this.
+- Changing a password logs out the user's other devices.
+- After 10 failed logins for one email from one address, further attempts are blocked for 15 minutes.
+  The same limit applies to wrong current passwords when changing a password.
+- Pages send security headers, including a Content Security Policy, and cannot be framed by other sites.
+
+## How employee accounts work
+
+- Only administrators can list, add, edit or deactivate employees. The API checks this on every route.
+- Each employee gets the next ID (`EMP-0001`, `EMP-0002`, ...) from the server. IDs are never reused.
+- Adding an employee or resetting a password shows a temporary password once. Only its hash is
+  stored, so if it is lost, reset the password again.
+- Deactivating an account logs the employee out immediately and keeps their records. After
+  reactivation they log in again with the same password.
+
+## How attendance works
+
+- Employees check in and out from their own page, as many times a day as they need. The server sets
+  every time and takes the employee from the login, never from the request.
+- Only one session can be open at a time. A unique database index enforces this, so a double click or
+  a second device cannot check in twice.
+- A session that crosses midnight belongs to the day of its check-in, in the business timezone.
+- Each session counts in whole minutes. An open session counts as zero until check-out.
+- A forgotten session stays open until the employee checks out, even on a later day.
+
+## How the attendance report works
+
+- An administrator picks an employee and a month under **Reports**, or opens the report from the
+  employee's profile. Deactivated employees can still be chosen.
+- It lists every session with daily totals and a monthly total. Employees see the same figures in
+  their own history, because both use the same calculation.
