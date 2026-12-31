@@ -52,11 +52,21 @@ export function shiftMonth(month, offset) {
   return new Date(Date.UTC(year, number - 1 + offset)).toISOString().slice(0, 7);
 }
 
-const MINUTES_PER_DAY = 24 * 60;
+// Such as "Thu, 31 Dec 2026, 09:02".
+export function formatDateTime(timestamp, timeZone) {
+  return format(timestamp, {
+    timeZone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
-// How far a timestamp is through the calendar day `date`, from 0 to 100.
-// Earlier days give 0 and later days give 100.
-export function percentOfDay(timestamp, date, timeZone) {
+// The value of a datetime-local input, such as "2026-12-31T09:02".
+export function toInputTime(timestamp, timeZone) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-GB", {
       timeZone,
@@ -70,9 +80,18 @@ export function percentOfDay(timestamp, date, timeZone) {
       .formatToParts(new Date(timestamp))
       .map(({ type, value }) => [type, value]),
   );
-  const day = `${parts.year}-${parts.month}-${parts.day}`;
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+const MINUTES_PER_DAY = 24 * 60;
+
+// How far a timestamp is through the calendar day `date`, from 0 to 100.
+// Earlier days give 0 and later days give 100.
+export function percentOfDay(timestamp, date, timeZone) {
+  const [day, time] = toInputTime(timestamp, timeZone).split("T");
   if (day < date) return 0;
   if (day > date) return 100;
-  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  const [hour, minute] = time.split(":").map(Number);
+  const minutes = hour * 60 + minute;
   return (minutes / MINUTES_PER_DAY) * 100;
 }

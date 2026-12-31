@@ -6,7 +6,9 @@ import LinkLabel from "./LinkLabel";
 
 export default function MainNav() {
   const pathname = usePathname();
-  const onReports = pathname.startsWith("/admin/reports");
+  const onReports = ["/admin/reports", "/admin/sessions"].some((path) =>
+    pathname.startsWith(path),
+  );
   const links = [
     { href: "/admin", label: "Employees", isCurrent: !onReports },
     { href: "/admin/reports", label: "Reports", isCurrent: onReports },

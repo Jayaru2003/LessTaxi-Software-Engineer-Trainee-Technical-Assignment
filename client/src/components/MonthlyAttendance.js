@@ -9,11 +9,17 @@ import {
 } from "@/lib/dates";
 
 const dayGrid =
-  "grid gap-x-8 gap-y-3 px-4 sm:px-6 lg:grid-cols-[6.5rem_minmax(0,1fr)_16rem_5rem]";
+  "grid gap-x-8 gap-y-3 px-4 sm:px-6 lg:grid-cols-[6.5rem_minmax(0,1fr)_18rem_5rem]";
 
 // One month of attendance by day, with totals and links to nearby months.
 // `hrefForMonth` returns the address of this page for another month.
-export default function MonthlyAttendance({ title, attendance, hrefForMonth }) {
+// With `canCorrect`, for administrators, every session links to its correction page.
+export default function MonthlyAttendance({
+  title,
+  attendance,
+  hrefForMonth,
+  canCorrect = false,
+}) {
   const { month, currentMonth, timeZone, days, workedMinutes } = attendance;
   const hasOpenSession = days.some((day) =>
     day.sessions.some((session) => !session.checkOutAt),
@@ -107,7 +113,11 @@ export default function MonthlyAttendance({ title, attendance, hrefForMonth }) {
                     />
                   </div>
                   <div className="max-lg:order-last max-lg:col-span-2">
-                    <SessionList sessions={day.sessions} timeZone={timeZone} />
+                    <SessionList
+                      sessions={day.sessions}
+                      timeZone={timeZone}
+                      canCorrect={canCorrect}
+                    />
                   </div>
                   <span className="text-right font-semibold tabular-nums">
                     <span className="sr-only">Total </span>

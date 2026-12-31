@@ -9,13 +9,10 @@ import {
   PageHeader,
 } from "@/components/ui";
 import { isMonth } from "@/lib/dates";
+import { reportPath } from "@/lib/routes";
 import { apiGet, requireUser } from "@/lib/session";
 
 export const metadata = { title: "Attendance report | HR & Attendance" };
-
-function reportHref(employeeId, month) {
-  return `/admin/reports?${new URLSearchParams({ employee: employeeId, month })}`;
-}
 
 export default async function ReportPage({ searchParams }) {
   const user = await requireUser("admin");
@@ -36,7 +33,16 @@ export default async function ReportPage({ searchParams }) {
 
   return (
     <AppShell user={user}>
-      <PageHeader title="Attendance report" />
+      <PageHeader title="Attendance report">
+        {selected && (
+          <ButtonLink
+            href={`/admin/sessions/new?employee=${selected.id}`}
+            variant="secondary"
+          >
+            Add missing session
+          </ButtonLink>
+        )}
+      </PageHeader>
 
       {employees.length === 0 ? (
         <EmptyState
@@ -81,9 +87,10 @@ export default async function ReportPage({ searchParams }) {
       {report && (
         <div className="mt-10">
           <MonthlyAttendance
+            canCorrect
             title={report.employee.fullName}
             attendance={report}
-            hrefForMonth={(target) => reportHref(report.employee.id, target)}
+            hrefForMonth={(target) => reportPath(report.employee.id, target)}
           />
         </div>
       )}
