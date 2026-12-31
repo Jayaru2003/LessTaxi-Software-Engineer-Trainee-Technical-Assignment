@@ -11,3 +11,8 @@ export function reportPath(employeeId, month) {
     ...(month && { month }),
   })}`;
 }
+
+// The photo of an employee who has one. The version changes with every upload.
+export function photoPath({ id, photoVersion }) {
+  return `/api/employees/${id}/photo?v=${photoVersion}`;
+}

@@ -156,7 +156,7 @@ function EmployeeList({ employees }) {
               className={`${rowGrid} flex flex-wrap gap-y-2 py-3.5 -outline-offset-2! hover:bg-canvas`}
             >
               <span className="flex min-w-0 items-center gap-3 max-md:w-full">
-                <Avatar name={employee.fullName} />
+                <Avatar employee={employee} />
                 <span className="min-w-0">
                   <span className="block font-semibold break-words">
                     {employee.fullName}

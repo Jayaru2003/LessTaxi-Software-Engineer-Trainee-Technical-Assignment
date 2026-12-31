@@ -1,6 +1,7 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import * as employees from '../controllers/employee.controller.js';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import * as photos from '../controllers/photo.controller.js';
+import { requireAuth, requireRole, requireSelfOrAdmin } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { ROLES } from '../models/User.js';
 import {
@@ -11,6 +12,9 @@ import {
 } from '../validation/employee.schemas.js';
 
 const router = Router();
+
+// The one route here that employees can use too, for their own photo only.
+router.get('/:id/photo', requireAuth, requireSelfOrAdmin, photos.getPhoto);
 
 // Applies to every route below.
 router.use(requireAuth, requireRole(ROLES.ADMIN));
@@ -29,5 +33,10 @@ router.put(
   employees.setRequiredHours,
 );
 router.post('/:id/reset-password', employees.resetEmployeePassword);
+
+router
+  .route('/:id/photo')
+  .put(express.raw({ type: 'image/*', limit: '1mb' }), photos.savePhoto)
+  .delete(photos.deletePhoto);
 
 export default router;

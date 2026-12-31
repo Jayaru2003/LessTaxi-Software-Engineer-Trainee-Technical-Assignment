@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { photoPath } from "@/lib/routes";
 import LinkLabel from "./LinkLabel";
 
 // Small building blocks shared by every page.
@@ -112,9 +114,24 @@ export function EmptyState({ title, children, action }) {
   );
 }
 
-// Initials of the first and last name. The name itself is always shown nearby.
-export function Avatar({ name, className = "size-10 text-sm" }) {
-  const words = name.trim().split(/\s+/);
+// The photo of an employee, or the initials of their first and last name.
+// It has no text of its own, because the name is always shown nearby.
+export function Avatar({ employee, className = "size-10 text-sm" }) {
+  if (employee.photoVersion) {
+    return (
+      <Image
+        // Next.js cannot resize it: the photo is only sent to a logged-in browser.
+        unoptimized
+        src={photoPath(employee)}
+        alt=""
+        width={400}
+        height={400}
+        className={`shrink-0 rounded-full bg-track object-cover ${className}`}
+      />
+    );
+  }
+
+  const words = employee.fullName.trim().split(/\s+/);
   const initials = [words[0], words.length > 1 ? words.at(-1) : ""]
     .map((word) => [...word][0] ?? "")
     .join("")
