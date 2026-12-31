@@ -1,0 +1,43 @@
+import mongoose from 'mongoose';
+
+export const ROLES = Object.freeze({ ADMIN: 'admin', EMPLOYEE: 'employee' });
+
+const userSchema = new mongoose.Schema(
+  {
+    // Only employees have an ID such as EMP-0001. "sparse" lets admins leave it out.
+    employeeId: { type: String, unique: true, sparse: true },
+    fullName: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    phone: { type: String, trim: true },
+    department: { type: String, trim: true },
+    designation: { type: String, trim: true },
+
+    // Left out of query results unless a query asks for it with select('+passwordHash').
+    passwordHash: { type: String, required: true, select: false },
+    role: { type: String, enum: Object.values(ROLES), required: true },
+    isActive: { type: Boolean, default: true },
+    mustChangePassword: { type: Boolean, default: false },
+
+    // Stored in each login token. Increasing it makes all older tokens invalid.
+    tokenVersion: { type: Number, default: 0 },
+  },
+  { timestamps: true },
+);
+
+// The only user fields the API sends to the browser.
+userSchema.methods.toPublic = function toPublic() {
+  return {
+    id: this.id,
+    employeeId: this.employeeId,
+    fullName: this.fullName,
+    email: this.email,
+    phone: this.phone,
+    department: this.department,
+    designation: this.designation,
+    role: this.role,
+    isActive: this.isActive,
+    mustChangePassword: this.mustChangePassword,
+  };
+};
+
+export const User = mongoose.model('User', userSchema);

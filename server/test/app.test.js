@@ -1,9 +1,10 @@
+import './setup.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import express from 'express';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { errorHandler } from '../src/middleware/errorHandler.js';
-import express from 'express';
 
 const app = createApp();
 

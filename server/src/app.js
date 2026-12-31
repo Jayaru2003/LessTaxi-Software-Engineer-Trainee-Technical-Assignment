@@ -1,16 +1,27 @@
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { createAuthRoutes } from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 // Builds the app without starting it, so tests can use it without a port.
 export function createApp() {
   const app = express();
 
+  // One proxy (Next.js locally, Render's when hosted) sits in front of the API.
+  app.set('trust proxy', 1);
+
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+  app.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store'); // responses contain personal data
+    next();
+  });
 
   app.use('/api/health', healthRoutes);
+  app.use('/api/auth', createAuthRoutes());
 
   // These must stay last: unknown routes first, then every error.
   app.use(notFound);
