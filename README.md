@@ -1,10 +1,10 @@
 # Mini HR & Attendance Management System
 
 A web app where administrators manage employees and review attendance, and employees record their own
-working hours. See [PLAN.md](PLAN.md) for the design and progress.
+working hours.
 
-**Status:** steps 1 to 6 of 7 (foundation, authentication, employee management, attendance, the
-attendance report and polish) are in place. Deployment is still to do.
+**Status:** authentication, employee management, attendance and the attendance report are in place.
+Deployment is still to do.
 
 ## Requirements
 
