@@ -93,6 +93,19 @@ are skipped when it is not set.
 - Each session counts in whole minutes. An open session counts as zero until check-out.
 - A forgotten session stays open until the employee checks out, or an administrator corrects it.
 
+## How required hours work
+
+- An administrator sets the hours an employee should work per day on the employee's profile. The
+  default is 8 hours.
+- **Set required hours** on the employee list changes all employees at once, including deactivated
+  ones. It replaces hours set for one person from the chosen date. Employees added later start at
+  the default.
+- Every change has a start date. It applies from that day on and replaces changes planned after it,
+  so earlier days keep the hours that applied to them.
+- The report and the employee's own history show overtime and missing hours for each attended day.
+  Today and days with an open session are not compared yet. Days without a check-in are not counted
+  as missing, because the app does not know about weekends, holidays or leave.
+
 ## How corrections work
 
 - From the attendance report, an administrator can correct the times of a session or add a missing

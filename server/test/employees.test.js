@@ -85,7 +85,9 @@ describe('employees with a database', needsDatabase, () => {
     assert.equal(res.body.user.mustChangePassword, true);
 
     const profile = await admin.get(`/api/employees/${employee.id}`);
-    assert.deepEqual(profile.body, { employee });
+    assert.deepEqual(profile.body.employee, employee);
+    assert.equal(profile.body.requiredHours.minutesPerDay, 480); // the default
+    assert.deepEqual(profile.body.requiredHours.changes, []);
   });
 
   test('employees added at the same time get different IDs', async () => {

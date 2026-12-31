@@ -20,10 +20,16 @@ export default function MonthlyAttendance({
   hrefForMonth,
   canCorrect = false,
 }) {
-  const { month, currentMonth, timeZone, days, workedMinutes } = attendance;
-  const hasOpenSession = days.some((day) =>
-    day.sessions.some((session) => !session.checkOutAt),
-  );
+  const {
+    month,
+    currentMonth,
+    timeZone,
+    days,
+    workedMinutes,
+    overtimeMinutes,
+    missingMinutes,
+  } = attendance;
+  const hasUnfinishedDay = days.some((day) => day.balanceMinutes === null);
   // A day with only a session in progress has no hours to average yet.
   const finishedDays = days.filter((day) =>
     day.sessions.some((session) => session.checkOutAt),
@@ -72,7 +78,7 @@ export default function MonthlyAttendance({
         </div>
       ) : (
         <>
-          <dl className="mt-5 flex flex-wrap gap-x-12 gap-y-4">
+          <dl className="mt-5 grid grid-cols-2 gap-x-12 gap-y-4 sm:flex sm:flex-wrap">
             <Figure label="Total worked" value={formatDuration(workedMinutes)} />
             <Figure label="Days attended" value={days.length} />
             {finishedDays > 0 && (
@@ -81,12 +87,18 @@ export default function MonthlyAttendance({
                 value={formatDuration(Math.round(workedMinutes / finishedDays))}
               />
             )}
+            <Figure label="Overtime" value={formatDuration(overtimeMinutes)} />
+            <Figure
+              label="Missing hours"
+              value={formatDuration(missingMinutes)}
+            />
           </dl>
-          {hasOpenSession && (
-            <p className="mt-3 text-sm text-muted">
-              A session in progress is counted after check-out.
-            </p>
-          )}
+          <p className="mt-3 max-w-prose text-sm text-muted">
+            Overtime and missing hours compare each attended day with its
+            required hours.
+            {hasUnfinishedDay &&
+              " Today, and days with a session in progress, are not compared yet."}
+          </p>
 
           <div className="mt-6 overflow-hidden rounded-xl border border-line bg-white">
             <div
@@ -119,10 +131,13 @@ export default function MonthlyAttendance({
                       canCorrect={canCorrect}
                     />
                   </div>
-                  <span className="text-right font-semibold tabular-nums">
-                    <span className="sr-only">Total </span>
-                    {formatDuration(day.workedMinutes)}
-                  </span>
+                  <div className="text-right tabular-nums">
+                    <p className="font-semibold">
+                      <span className="sr-only">Total </span>
+                      {formatDuration(day.workedMinutes)}
+                    </p>
+                    <Balance minutes={day.balanceMinutes} />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -130,6 +145,19 @@ export default function MonthlyAttendance({
         </>
       )}
     </section>
+  );
+}
+
+// Overtime or missing time of one day. Nothing when exact or not known yet.
+function Balance({ minutes }) {
+  if (!minutes) return null;
+  const isOvertime = minutes > 0;
+  return (
+    <p className={`text-sm ${isOvertime ? "text-green-800" : "text-red-700"}`}>
+      <span className="sr-only">{isOvertime ? "Overtime" : "Missing"} </span>
+      <span aria-hidden>{isOvertime ? "+" : "−"}</span>
+      {formatDuration(Math.abs(minutes))}
+    </p>
   );
 }
 

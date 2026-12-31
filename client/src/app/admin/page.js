@@ -49,6 +49,11 @@ export default async function AdminPage({ searchParams }) {
   return (
     <AppShell user={user}>
       <PageHeader title="Employees">
+        {(employees.length > 0 || search) && (
+          <ButtonLink href="/admin/employees/required-hours" variant="secondary">
+            Set required hours
+          </ButtonLink>
+        )}
         <ButtonLink href="/admin/employees/new">Add employee</ButtonLink>
       </PageHeader>
 

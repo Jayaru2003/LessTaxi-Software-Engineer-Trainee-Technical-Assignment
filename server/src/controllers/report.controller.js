@@ -11,6 +11,6 @@ export async function getAttendanceReport(req, res) {
 
   // Deactivated employees are included: their records are kept.
   const employee = await findEmployee(employeeId);
-  const attendance = await getMonthlyAttendance(employee._id, month);
+  const attendance = await getMonthlyAttendance(employee, month);
   res.json({ employee: employee.toPublic(), ...attendance });
 }

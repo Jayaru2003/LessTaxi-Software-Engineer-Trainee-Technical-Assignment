@@ -2,7 +2,13 @@ import mongoose from 'mongoose';
 import { nextEmployeeId } from '../models/Counter.js';
 import { ROLES, User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
+import { toWorkDate } from '../utils/dates.js';
 import { generateTemporaryPassword, hashPassword } from '../utils/password.js';
+import {
+  requiredHoursSummary,
+  requiredHoursUpdate,
+  requiredMinutesOn,
+} from '../utils/requiredHours.js';
 
 const MAX_SEARCH_LENGTH = 100;
 const SEARCH_FIELDS = ['employeeId', 'fullName', 'email', 'phone', 'department', 'designation'];
@@ -27,10 +33,11 @@ function translateDuplicateEmail(error) {
   return error.code === 11000 && error.keyPattern?.email ? emailTaken() : error;
 }
 
-async function updateEmployee(id, update) {
+async function updateEmployee(id, update, options = {}) {
   const employee = await User.findOneAndUpdate(employeeFilter(id), update, {
     returnDocument: 'after',
     runValidators: true,
+    ...options,
   });
   if (!employee) throw employeeNotFound();
   return employee;
@@ -82,7 +89,10 @@ export async function createEmployee(req, res) {
 
 export async function getEmployee(req, res) {
   const employee = await findEmployee(req.params.id);
-  res.json({ employee: employee.toPublic() });
+  res.json({
+    employee: employee.toPublic(),
+    requiredHours: requiredHoursSummary(employee, toWorkDate(new Date())),
+  });
 }
 
 export async function editEmployee(req, res) {
@@ -92,6 +102,36 @@ export async function editEmployee(req, res) {
   } catch (error) {
     throw translateDuplicateEmail(error);
   }
+}
+
+export async function setRequiredHours(req, res) {
+  const employee = await updateEmployee(req.params.id, requiredHoursUpdate(req.body), {
+    updatePipeline: true,
+  });
+  res.json({ requiredHours: requiredHoursSummary(employee, toWorkDate(new Date())) });
+}
+
+// What every employee is required to work today, most common first.
+export async function getAllRequiredHours(req, res) {
+  const today = toWorkDate(new Date());
+  const employees = await User.find({ role: ROLES.EMPLOYEE });
+  const byMinutes = Map.groupBy(employees, (employee) => requiredMinutesOn(employee, today));
+  const groups = [...byMinutes].map(([minutesPerDay, group]) => ({
+    minutesPerDay,
+    employees: group.length,
+  }));
+  groups.sort((a, b) => b.employees - a.employees || b.minutesPerDay - a.minutesPerDay);
+  res.json({ today, employees: employees.length, groups });
+}
+
+// Includes deactivated employees, so their hours are right if they come back.
+export async function setAllRequiredHours(req, res) {
+  const { matchedCount } = await User.updateMany(
+    { role: ROLES.EMPLOYEE },
+    requiredHoursUpdate(req.body),
+    { updatePipeline: true },
+  );
+  res.json({ employees: matchedCount });
 }
 
 export async function setEmployeeStatus(req, res) {

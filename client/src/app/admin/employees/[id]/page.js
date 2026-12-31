@@ -1,5 +1,6 @@
 import AppShell from "@/components/AppShell";
 import EmployeeActions from "@/components/EmployeeActions";
+import RequiredHours from "@/components/RequiredHours";
 import { Avatar, BackLink, ButtonLink, StatusBadge } from "@/components/ui";
 import { apiGet, requireUser } from "@/lib/session";
 
@@ -8,7 +9,9 @@ export const metadata = { title: "Employee profile | HR & Attendance" };
 export default async function EmployeePage({ params }) {
   const user = await requireUser("admin");
   const { id } = await params;
-  const { employee } = await apiGet(`/employees/${encodeURIComponent(id)}`);
+  const { employee, requiredHours } = await apiGet(
+    `/employees/${encodeURIComponent(id)}`,
+  );
 
   const details = [
     ["Employee ID", employee.employeeId],
@@ -68,7 +71,10 @@ export default async function EmployeePage({ params }) {
           </dl>
         </section>
 
-        <EmployeeActions employee={employee} />
+        <div className="space-y-6">
+          <RequiredHours employeeId={employee.id} requiredHours={requiredHours} />
+          <EmployeeActions employee={employee} />
+        </div>
       </div>
     </AppShell>
   );

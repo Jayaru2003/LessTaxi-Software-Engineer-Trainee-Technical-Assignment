@@ -12,6 +12,18 @@ const userSchema = new mongoose.Schema(
     department: { type: String, trim: true },
     designation: { type: String, trim: true },
 
+    // Hours expected per day, oldest first. Each entry applies from its date until
+    // the next one, so a change never alters the reports of earlier days.
+    requiredHours: [
+      new mongoose.Schema(
+        {
+          fromDate: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
+          minutesPerDay: { type: Number, required: true },
+        },
+        { _id: false },
+      ),
+    ],
+
     // Left out of query results unless a query asks for it with select('+passwordHash').
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: Object.values(ROLES), required: true },
