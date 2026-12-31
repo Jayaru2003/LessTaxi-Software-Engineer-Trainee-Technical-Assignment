@@ -1,92 +1,183 @@
 import Form from "next/form";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
+import LinkLabel from "@/components/LinkLabel";
 import SubmitButton from "@/components/SubmitButton";
-import { ButtonLink, StatusBadge } from "@/components/ui";
+import {
+  Avatar,
+  ButtonLink,
+  Chevron,
+  EmptyState,
+  inputClass,
+  PageHeader,
+  StatusBadge,
+} from "@/components/ui";
 import { apiGet, requireUser } from "@/lib/session";
 
 export const metadata = { title: "Employees | HR & Attendance" };
 
+const filters = [
+  { status: "", label: "All", matches: () => true },
+  { status: "active", label: "Active", matches: ({ isActive }) => isActive },
+  {
+    status: "deactivated",
+    label: "Deactivated",
+    matches: ({ isActive }) => !isActive,
+  },
+];
+
+function listHref({ search, status }) {
+  const query = new URLSearchParams({
+    ...(search && { search }),
+    ...(status && { status }),
+  }).toString();
+  return query ? `/admin?${query}` : "/admin";
+}
+
 export default async function AdminPage({ searchParams }) {
   const user = await requireUser("admin");
-  const { search: searchParam } = await searchParams;
+  const { search: searchParam, status: statusParam } = await searchParams;
   // A repeated ?search= arrives as a list; treat it as no search.
   const search = typeof searchParam === "string" ? searchParam.trim() : "";
+  const filter =
+    filters.find(({ status }) => status === statusParam) ?? filters[0];
   const { employees } = await apiGet(
     `/employees?${new URLSearchParams({ search })}`,
   );
+  const shown = employees.filter(filter.matches);
 
   return (
     <AppShell user={user}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Employees</h1>
+      <PageHeader title="Employees">
         <ButtonLink href="/admin/employees/new">Add employee</ButtonLink>
-      </div>
+      </PageHeader>
 
-      <Form action="/admin" role="search" className="mt-6 flex flex-wrap gap-2">
-        <input
-          key={search}
-          type="search"
-          name="search"
-          defaultValue={search}
-          maxLength={100}
-          aria-label="Search employees"
-          placeholder="Name, ID or department"
-          className="h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-base focus:outline-2 focus:outline-blue-900 sm:max-w-sm"
-        />
-        <SubmitButton variant="secondary">Search</SubmitButton>
-        {search && (
-          <ButtonLink href="/admin" variant="secondary">
-            Clear
-          </ButtonLink>
-        )}
-      </Form>
-
-      {employees.length === 0 ? (
-        <p className="mt-6 rounded-lg border border-slate-200 bg-white p-6 text-slate-600">
-          {search
-            ? `No employees match “${search}”.`
-            : "No employees yet. Add the first one to get started."}
-        </p>
+      {employees.length === 0 && !search ? (
+        <EmptyState
+          title="No employees yet"
+          action={
+            <ButtonLink href="/admin/employees/new">Add employee</ButtonLink>
+          }
+        >
+          Add the first one to give them a login and start recording attendance.
+        </EmptyState>
       ) : (
         <>
-          <p className="mt-6 mb-2 text-sm text-slate-600">
-            {employees.length} {employees.length === 1 ? "employee" : "employees"}
-          </p>
-          <EmployeeList employees={employees} />
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <Form
+              action="/admin"
+              role="search"
+              className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-1"
+            >
+              <input
+                key={search}
+                type="search"
+                name="search"
+                defaultValue={search}
+                maxLength={100}
+                aria-label="Search employees"
+                placeholder="Name, ID or department"
+                className={`${inputClass} min-w-0 flex-1 border-field sm:max-w-sm`}
+              />
+              {filter.status && (
+                <input type="hidden" name="status" value={filter.status} />
+              )}
+              <SubmitButton variant="secondary">Search</SubmitButton>
+              {search && (
+                <ButtonLink
+                  href={listHref({ status: filter.status })}
+                  variant="secondary"
+                >
+                  Clear
+                </ButtonLink>
+              )}
+            </Form>
+            <nav aria-label="Filter by status" className="flex flex-wrap gap-1">
+              {filters.map(({ status, label, matches }) => (
+                <Link
+                  key={label}
+                  href={listHref({ search, status })}
+                  aria-current={status === filter.status ? "true" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors ${status === filter.status ? "bg-line text-plum" : "text-muted hover:text-ink"}`}
+                >
+                  <LinkLabel>
+                    {label}{" "}
+                    <span className="tabular-nums">
+                      {employees.filter(matches).length}
+                    </span>
+                  </LinkLabel>
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="mt-5">
+            {shown.length === 0 ? (
+              <EmptyState title="No matches">
+                {search
+                  ? `No ${filter.status} employees match “${search}”. Try another name, ID or department.`
+                  : `There are no ${filter.status} employees.`}
+              </EmptyState>
+            ) : (
+              <EmployeeList employees={shown} />
+            )}
+          </div>
         </>
       )}
     </AppShell>
   );
 }
 
+const rowGrid =
+  "gap-x-6 px-4 sm:px-6 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_5.5rem_7rem_1rem] md:items-center";
+
 function EmployeeList({ employees }) {
   return (
-    <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-      {employees.map((employee) => (
-        <li key={employee.id}>
-          <Link
-            href={`/admin/employees/${employee.id}`}
-            className="grid gap-x-4 gap-y-1 px-4 py-3 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-900 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_7rem] sm:items-center"
-          >
-            <span className="text-sm text-slate-600">{employee.employeeId}</span>
-            <span className="min-w-0">
-              <span className="block font-medium break-words">
-                {employee.fullName}
+    <div className="overflow-hidden rounded-xl border border-line bg-white">
+      <div
+        aria-hidden
+        className={`${rowGrid} border-b border-line py-3 text-sm text-muted max-md:hidden`}
+      >
+        <span>Name</span>
+        <span>Role</span>
+        <span>ID</span>
+        <span>Status</span>
+      </div>
+      <ul className="divide-y divide-line">
+        {employees.map((employee) => (
+          <li key={employee.id}>
+            <Link
+              href={`/admin/employees/${employee.id}`}
+              className={`${rowGrid} flex flex-wrap gap-y-2 py-3.5 -outline-offset-2! hover:bg-canvas`}
+            >
+              <span className="flex min-w-0 items-center gap-3 max-md:w-full">
+                <Avatar name={employee.fullName} />
+                <span className="min-w-0">
+                  <span className="block font-semibold break-words">
+                    {employee.fullName}
+                  </span>
+                  <span className="block text-sm break-words text-muted">
+                    {employee.email}
+                  </span>
+                </span>
               </span>
-              <span className="block text-sm break-words text-slate-600">
-                {employee.email}
+              <span className="min-w-0 text-sm max-md:w-full max-md:pl-13">
+                <span className="block break-words">{employee.designation}</span>
+                <span className="block break-words text-muted">
+                  {employee.department}
+                </span>
               </span>
-            </span>
-            <span className="min-w-0 text-sm break-words">
-              {employee.designation}, {employee.department}
-            </span>
-            <span className="sm:text-right">
+              <span className="text-sm text-muted tabular-nums max-md:pl-13">
+                {employee.employeeId}
+              </span>
               <StatusBadge isActive={employee.isActive} />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+              <span className="text-field max-md:hidden">
+                <Chevron direction="right" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

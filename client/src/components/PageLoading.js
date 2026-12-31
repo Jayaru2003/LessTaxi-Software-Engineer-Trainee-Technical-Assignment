@@ -2,18 +2,22 @@ import { AppHeader } from "./AppShell";
 
 // Placeholder with the real header, shown while a logged-in page loads.
 export default function PageLoading({ role }) {
+  const isEmployee = role === "employee";
   return (
     <>
       <AppHeader role={role} />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main>
         <p role="status" className="sr-only">
           Loading…
         </p>
-        <div aria-hidden className="animate-pulse motion-reduce:animate-none">
-          <div className="h-4 w-40 rounded bg-slate-200" />
-          <div className="mt-3 h-7 w-56 rounded bg-slate-200" />
-          <div className="mt-6 h-40 rounded-lg bg-slate-200" />
-          <div className="mt-6 h-40 rounded-lg bg-slate-200" />
+        {isEmployee && <div aria-hidden className="h-96 bg-plum" />}
+        <div
+          aria-hidden
+          className="mx-auto max-w-6xl animate-pulse px-4 py-8 motion-reduce:animate-none sm:px-6 sm:py-10"
+        >
+          <div className="h-9 w-56 rounded-lg bg-line" />
+          <div className="mt-6 h-11 w-full max-w-md rounded-lg bg-line" />
+          <div className="mt-6 h-72 rounded-xl bg-line" />
         </div>
       </main>
     </>

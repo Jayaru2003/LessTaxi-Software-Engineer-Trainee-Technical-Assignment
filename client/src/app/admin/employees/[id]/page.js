@@ -1,6 +1,6 @@
 import AppShell from "@/components/AppShell";
 import EmployeeActions from "@/components/EmployeeActions";
-import { BackLink, ButtonLink, StatusBadge } from "@/components/ui";
+import { Avatar, BackLink, ButtonLink, StatusBadge } from "@/components/ui";
 import { apiGet, requireUser } from "@/lib/session";
 
 export const metadata = { title: "Employee profile | HR & Attendance" };
@@ -16,53 +16,60 @@ export default async function EmployeePage({ params }) {
     ["Phone", employee.phone],
     ["Department", employee.department],
     ["Designation", employee.designation],
-    [
-      "Password",
-      employee.mustChangePassword
-        ? "Temporary, not changed yet"
-        : "Set by the employee",
-    ],
   ];
 
   return (
     <AppShell user={user}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <h1 className="min-w-0 text-2xl font-semibold break-words">
-            {employee.fullName}
-          </h1>
-          <StatusBadge isActive={employee.isActive} />
+      <BackLink href="/admin">Employees</BackLink>
+      <div className="mt-1 mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar name={employee.fullName} className="size-16 text-xl" />
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl font-semibold break-words">
+              {employee.fullName}
+            </h1>
+            <StatusBadge isActive={employee.isActive} />
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink
-            href={`/admin/reports?employee=${employee.id}`}
-            variant="secondary"
-          >
-            Attendance report
-          </ButtonLink>
           <ButtonLink
             href={`/admin/employees/${employee.id}/edit`}
             variant="secondary"
           >
             Edit details
           </ButtonLink>
+          <ButtonLink href={`/admin/reports?employee=${employee.id}`}>
+            Attendance report
+          </ButtonLink>
         </div>
       </div>
 
-      <dl className="mt-6 grid gap-x-8 gap-y-4 rounded-lg border border-slate-200 bg-white p-6 sm:grid-cols-2">
-        {details.map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-sm text-slate-600">{label}</dt>
-            <dd className="mt-0.5 break-words">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section
+          aria-labelledby="details-heading"
+          className="rounded-xl border border-line bg-white p-6"
+        >
+          <h2
+            id="details-heading"
+            className="font-display text-xl font-semibold"
+          >
+            Details
+          </h2>
+          <dl className="mt-3 divide-y divide-line">
+            {details.map(([label, value]) => (
+              <div
+                key={label}
+                className="grid gap-x-6 py-3 last:pb-0 sm:grid-cols-[8rem_minmax(0,1fr)]"
+              >
+                <dt className="text-muted">{label}</dt>
+                <dd className="font-medium break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <EmployeeActions employee={employee} />
-
-      <p className="mt-6">
-        <BackLink href="/admin">Back to employees</BackLink>
-      </p>
+        <EmployeeActions employee={employee} />
+      </div>
     </AppShell>
   );
 }

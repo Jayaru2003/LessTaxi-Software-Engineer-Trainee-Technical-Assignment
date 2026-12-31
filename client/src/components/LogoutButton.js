@@ -5,7 +5,7 @@ import { useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { Button, ErrorMessage } from "./ui";
 
-export default function LogoutButton() {
+export default function LogoutButton({ className = "" }) {
   const router = useRouter();
   const [error, setError] = useState(null);
   const [isSending, setIsSending] = useState(false);
@@ -24,9 +24,14 @@ export default function LogoutButton() {
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="space-y-3">
       <ErrorMessage>{error}</ErrorMessage>
-      <Button variant="secondary" disabled={isSending} onClick={handleLogout}>
+      <Button
+        variant="secondary"
+        disabled={isSending}
+        onClick={handleLogout}
+        className={className}
+      >
         {isSending ? "Logging out…" : "Log out"}
       </Button>
     </div>

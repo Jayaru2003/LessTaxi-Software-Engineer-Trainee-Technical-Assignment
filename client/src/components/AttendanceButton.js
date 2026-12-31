@@ -39,12 +39,13 @@ export default function AttendanceButton({ isCheckedIn }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="w-full space-y-3 sm:w-auto sm:max-w-xs">
       <ErrorMessage>{error}</ErrorMessage>
       <Button
+        variant="marigold"
         disabled={isBusy}
         onClick={handleClick}
-        className="w-full sm:w-auto sm:min-w-40"
+        className="min-h-14 w-full text-lg! sm:min-w-48"
       >
         {isBusy ? "Working…" : isCheckedIn ? "Check out" : "Check in"}
       </Button>

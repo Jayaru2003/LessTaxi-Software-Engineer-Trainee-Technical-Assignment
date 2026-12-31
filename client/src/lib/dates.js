@@ -51,3 +51,28 @@ export function shiftMonth(month, offset) {
   const [year, number] = month.split("-").map(Number);
   return new Date(Date.UTC(year, number - 1 + offset)).toISOString().slice(0, 7);
 }
+
+const MINUTES_PER_DAY = 24 * 60;
+
+// How far a timestamp is through the calendar day `date`, from 0 to 100.
+// Earlier days give 0 and later days give 100.
+export function percentOfDay(timestamp, date, timeZone) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(new Date(timestamp))
+      .map(({ type, value }) => [type, value]),
+  );
+  const day = `${parts.year}-${parts.month}-${parts.day}`;
+  if (day < date) return 0;
+  if (day > date) return 100;
+  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  return (minutes / MINUTES_PER_DAY) * 100;
+}

@@ -1,5 +1,42 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-figtree);
+  --font-display: var(--font-gabarito);
+}
+
+@theme {
+  --color-canvas: #f5f4f8;
+  --color-line: #e0dce8;
+  --color-field: #8f869c; /* input borders, 3:1 on white */
+  --color-track: #ebe7f1; /* the empty part of a day ribbon */
+  --color-ink: #251a30;
+  --color-muted: #655c72;
+  --color-plum: #3d1f4d;
+  --color-plum-deep: #2e1539;
+  --color-plum-light: #56336a;
+  --color-lilac: #cbb9da; /* quiet text and shapes on plum */
+  --color-marigold: #f5b437; /* happening now, and the main action on plum */
+  --color-marigold-light: #ffc75c;
+}
+
+@layer base {
+  /* Keeps the page from shifting sideways between short and long pages. */
+  html {
+    overflow-y: scroll;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-plum);
+    outline-offset: 2px;
+  }
+
+  .on-plum :focus-visible {
+    outline-color: var(--color-marigold);
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
 }

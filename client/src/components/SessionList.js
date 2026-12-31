@@ -4,7 +4,7 @@ import {
   formatTimestampDay,
 } from "@/lib/dates";
 
-export default function SessionList({ sessions, timeZone }) {
+export default function SessionList({ sessions, timeZone, onPlum = false }) {
   return (
     <ul className="space-y-1">
       {sessions.map((session) => (
@@ -16,7 +16,7 @@ export default function SessionList({ sessions, timeZone }) {
             {formatTime(session.checkInAt, timeZone)} –{" "}
             <CheckOutTime session={session} timeZone={timeZone} />
           </span>
-          <span className="text-slate-600">
+          <span className={onPlum ? "text-lilac" : "text-muted"}>
             {session.checkOutAt
               ? formatDuration(session.workedMinutes)
               : "In progress"}

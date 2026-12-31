@@ -58,7 +58,7 @@ export default function EmployeeForm({ employee }) {
   }
 
   const fields = [
-    { name: "fullName", label: "Full name" },
+    { name: "fullName", label: "Full name", className: "sm:col-span-2" },
     { name: "email", label: "Email", type: "email", hint: "Used to log in." },
     { name: "phone", label: "Phone", type: "tel" },
     { name: "department", label: "Department" },
@@ -70,21 +70,36 @@ export default function EmployeeForm({ employee }) {
       method="post"
       onSubmit={handleSubmit}
       noValidate
-      className="max-w-xl space-y-4 rounded-lg border border-slate-200 bg-white p-6"
+      className="max-w-3xl rounded-xl border border-line bg-white p-5 sm:p-8"
     >
-      <ErrorMessage>{error?.message}</ErrorMessage>
-      {fields.map((field) => (
-        <TextField
-          key={field.name}
-          {...field}
-          defaultValue={employee?.[field.name]}
-          autoComplete="off"
-          error={error?.fields[field.name]}
-        />
-      ))}
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Saving…" : employee ? "Save changes" : "Add employee"}
-      </Button>
+      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+        {error && (
+          <div className="sm:col-span-2">
+            <ErrorMessage>{error.message}</ErrorMessage>
+          </div>
+        )}
+        {fields.map(({ className, ...field }) => (
+          <div key={field.name} className={className}>
+            <TextField
+              {...field}
+              defaultValue={employee?.[field.name]}
+              autoComplete="off"
+              error={error?.fields[field.name]}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Saving…" : employee ? "Save changes" : "Add employee"}
+        </Button>
+        <ButtonLink
+          variant="secondary"
+          href={employee ? `/admin/employees/${employee.id}` : "/admin"}
+        >
+          Cancel
+        </ButtonLink>
+      </div>
     </form>
   );
 }
