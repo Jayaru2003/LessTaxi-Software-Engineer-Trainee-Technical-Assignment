@@ -198,6 +198,43 @@ describe('employees with a database', needsDatabase, () => {
     assert.equal(again.status, 200);
   });
 
+  test('a promoted employee becomes an administrator and keeps their login', async () => {
+    const added = await addEmployee();
+    const agent = await activateEmployee(added);
+    const path = `/api/employees/${added.employee.id}`;
+    const res = await admin.post(`${path}/promote`);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.user.role, ROLES.ADMIN);
+
+    const list = await agent.get('/api/employees');
+    assert.equal(list.status, 200);
+    assert.deepEqual(list.body.employees, []);
+    assert.equal((await agent.post('/api/attendance/check-in')).status, 403);
+    assert.equal((await admin.get(path)).status, 404);
+    assert.equal((await admin.post(`${path}/promote`)).status, 404);
+  });
+
+  test('a deactivated or checked-in employee cannot be promoted', async () => {
+    const added = await addEmployee();
+    const agent = await activateEmployee(added);
+    const path = `/api/employees/${added.employee.id}`;
+
+    assert.equal((await agent.post('/api/attendance/check-in')).status, 201);
+    const checkedIn = await admin.post(`${path}/promote`);
+    assert.equal(checkedIn.status, 409);
+    assert.equal(checkedIn.body.error.code, 'EMPLOYEE_CHECKED_IN');
+    assert.equal((await agent.post('/api/attendance/check-out')).status, 200);
+
+    await admin.patch(`${path}/status`).send({ isActive: false });
+    const deactivated = await admin.post(`${path}/promote`);
+    assert.equal(deactivated.status, 409);
+    assert.equal(deactivated.body.error.code, 'EMPLOYEE_DEACTIVATED');
+    assert.equal((await User.findById(added.employee.id)).role, ROLES.EMPLOYEE);
+
+    await admin.patch(`${path}/status`).send({ isActive: true });
+    assert.equal((await admin.post(`${path}/promote`)).status, 200);
+  });
+
   test('employees cannot use any of these routes', async () => {
     const added = await addEmployee();
     const agent = await activateEmployee(added);
@@ -209,6 +246,7 @@ describe('employees with a database', needsDatabase, () => {
       await agent.patch(path).send({ fullName: 'Changed' }),
       await agent.patch(`${path}/status`).send({ isActive: false }),
       await agent.post(`${path}/reset-password`),
+      await agent.post(`${path}/promote`),
     ];
     for (const res of responses) assert.equal(res.status, 403);
   });
@@ -222,6 +260,7 @@ describe('employees with a database', needsDatabase, () => {
         await admin.patch(path).send({ fullName: 'Changed' }),
         await admin.patch(`${path}/status`).send({ isActive: false }),
         await admin.post(`${path}/reset-password`),
+        await admin.post(`${path}/promote`),
       ];
       for (const res of responses) assert.equal(res.status, 404);
     }

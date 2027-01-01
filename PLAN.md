@@ -84,11 +84,12 @@ Indexes: `{ employee, workDate }` for history and reports; unique `{ employee }`
 | `PATCH /api/employees/:id` | Admin | Edit |
 | `PATCH /api/employees/:id/status` | Admin | Deactivate or reactivate |
 | `POST /api/employees/:id/reset-password` | Admin | New temporary password |
+| `POST /api/employees/:id/promote` | Admin | Make an employee an administrator |
 | `POST /api/attendance/check-in` | Employee | Start a session |
 | `POST /api/attendance/check-out` | Employee | End the open session |
 | `GET /api/attendance/today` | Employee | Today's sessions |
-| `GET /api/attendance/history?month=` | Employee | Own history |
-| `GET /api/reports/attendance?employeeId=&month=` | Admin | Monthly report |
+| `GET /api/attendance/history?month=` | Employee | Own history. Also takes `day=` or `year=` |
+| `GET /api/reports/attendance?employeeId=&month=` | Admin | Report. Also takes `day=` or `year=` |
 
 Employee attendance routes take the employee from the login token, never from the request, so one
 employee cannot ask for another's data.

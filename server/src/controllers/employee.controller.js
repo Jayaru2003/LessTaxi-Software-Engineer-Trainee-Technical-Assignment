@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { AttendanceSession, SESSION_STATUS } from '../models/AttendanceSession.js';
 import { nextEmployeeId } from '../models/Counter.js';
 import { ROLES, User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -21,6 +22,14 @@ function employeeFilter(id) {
 
 function employeeNotFound() {
   return new ApiError(404, 'EMPLOYEE_NOT_FOUND', 'This employee does not exist.');
+}
+
+function employeeDeactivated() {
+  return new ApiError(
+    409,
+    'EMPLOYEE_DEACTIVATED',
+    'Reactivate this employee before making them an administrator.',
+  );
 }
 
 function emailTaken() {
@@ -142,6 +151,29 @@ export async function setEmployeeStatus(req, res) {
 
   const employee = await updateEmployee(req.params.id, update);
   res.json({ employee: employee.toPublic() });
+}
+
+// Cannot be undone here: once promoted, these routes no longer find the account.
+export async function promoteEmployee(req, res) {
+  const employee = await findEmployee(req.params.id);
+  // Nobody could reactivate the account or check it out after the promotion.
+  if (!employee.isActive) throw employeeDeactivated();
+  if (await AttendanceSession.exists({ employee: employee._id, status: SESSION_STATUS.OPEN })) {
+    throw new ApiError(
+      409,
+      'EMPLOYEE_CHECKED_IN',
+      'This employee is checked in. They must check out before becoming an administrator.',
+    );
+  }
+
+  // Matching isActive again covers a deactivation made in the meantime.
+  const promoted = await User.findOneAndUpdate(
+    { ...employeeFilter(req.params.id), isActive: true },
+    { $set: { role: ROLES.ADMIN } },
+    { returnDocument: 'after', runValidators: true },
+  );
+  if (!promoted) throw employeeDeactivated();
+  res.json({ user: promoted.toPublic() });
 }
 
 export async function resetEmployeePassword(req, res) {

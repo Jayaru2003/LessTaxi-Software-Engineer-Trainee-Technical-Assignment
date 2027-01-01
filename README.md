@@ -82,6 +82,10 @@ are skipped when it is not set.
   stored, so if it is lost, reset the password again.
 - Deactivating an account logs the employee out immediately and keeps their records. After
   reactivation they log in again with the same password.
+- **Make administrator** on an employee's profile gives them full administrator access with the same
+  login. They leave the employee list and can no longer check in. Their attendance records stay in
+  the database but are no longer shown. The employee must be active and checked out, and the app
+  cannot undo it.
 
 ## How employee photos work
 
@@ -126,7 +130,9 @@ are skipped when it is not set.
 
 ## How the attendance report works
 
-- An administrator picks an employee and a month under **Reports**, or opens the report from the
-  employee's profile. Deactivated employees can still be chosen.
-- It lists every session with daily totals and a monthly total. Employees see the same figures in
-  their own history, because both use the same calculation.
+- An administrator picks an employee under **Reports**, or opens the report from the employee's
+  profile. Deactivated employees can still be chosen.
+- **Daily**, **Monthly** and **Yearly** choose the period. A day or month lists every session with
+  daily totals. A year shows one row per month, which opens that month.
+- Employees have the same filter and see the same figures in their own history, because both use
+  the same calculation.

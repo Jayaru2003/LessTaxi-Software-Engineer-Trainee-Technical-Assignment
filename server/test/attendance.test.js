@@ -194,12 +194,50 @@ describe('attendance with a database', needsDatabase, () => {
   test('history defaults to this month and refuses a malformed one', async () => {
     const res = await employee.get('/api/attendance/history');
     assert.equal(res.status, 200);
-    assert.equal(res.body.month, toWorkDate(new Date()).slice(0, 7));
+    assert.equal(res.body.value, toWorkDate(new Date()).slice(0, 7));
 
     for (const month of ['', '2026-13', '2026-1', 'nonsense', '2026-11-10']) {
       assert.equal((await history(month)).status, 400);
     }
     assert.equal((await history(['2026-11', '2026-12'])).status, 400);
+  });
+
+  test('history can show a single day or a whole year', async () => {
+    await addSession('2025-12-31T18:00:00Z', '2025-12-31T19:00:00Z'); // 23:30 in Colombo
+    await addSession('2025-12-31T19:00:00Z', '2025-12-31T21:00:00Z'); // 00:30 on 1 January
+    await addSession('2026-11-10T04:00:00Z', '2026-11-10T07:00:00Z');
+    await addSession('2026-11-11T04:00:00Z', '2026-11-11T08:00:00Z');
+    const show = async (query) =>
+      (await employee.get('/api/attendance/history').query(query)).body;
+
+    const day = await show({ day: '2026-11-10' });
+    assert.deepEqual([day.period, day.value, day.workedMinutes], ['day', '2026-11-10', 180]);
+    assert.deepEqual(day.days.map(({ date }) => date), ['2026-11-10']);
+
+    const year = await show({ year: '2026' });
+    assert.deepEqual([year.period, year.value, year.workedMinutes], ['year', '2026', 540]);
+    assert.deepEqual(
+      year.days.map(({ date }) => date),
+      ['2026-11-11', '2026-11-10', '2026-01-01'],
+    );
+    assert.equal((await show({ year: '2025' })).workedMinutes, 60);
+  });
+
+  test('history refuses malformed days and years, and more than one period', async () => {
+    const invalid = [
+      { day: '' },
+      { day: '2026-11' },
+      { day: '2026-02-30' },
+      { day: '2026-13-01' },
+      { year: '26' },
+      { year: '2026-11' },
+      { year: ['2025', '2026'] },
+      { month: '2026-11', year: '2026' },
+    ];
+    for (const query of invalid) {
+      const res = await employee.get('/api/attendance/history').query(query);
+      assert.equal(res.status, 400, JSON.stringify(query));
+    }
   });
 
   test('administrators and temporary passwords are refused', async () => {
