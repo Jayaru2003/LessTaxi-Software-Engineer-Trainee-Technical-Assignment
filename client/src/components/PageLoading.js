@@ -1,8 +1,8 @@
 import { AppHeader } from "./AppShell";
 
 // Placeholder with the real header, shown while a logged-in page loads.
-export default function PageLoading({ role }) {
-  const isEmployee = role === "employee";
+// The attendance page of employees starts with a tall plum area.
+export default function PageLoading({ role, hasHero = role === "employee" }) {
   return (
     <>
       <AppHeader role={role} />
@@ -10,7 +10,7 @@ export default function PageLoading({ role }) {
         <p role="status" className="sr-only">
           Loading…
         </p>
-        {isEmployee && <div aria-hidden className="h-96 bg-plum" />}
+        {hasHero && <div aria-hidden className="h-96 bg-plum" />}
         <div
           aria-hidden
           className="mx-auto max-w-6xl animate-pulse px-4 py-8 motion-reduce:animate-none sm:px-6 sm:py-10"

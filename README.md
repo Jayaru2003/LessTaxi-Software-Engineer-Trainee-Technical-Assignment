@@ -1,7 +1,7 @@
 # Mini HR & Attendance Management System
 
 A web app where administrators manage employees and review attendance, and employees record their own
-working hours. See [PLAN.md](PLAN.md) for the design and progress.
+working hours.
 
 **Status:** steps 1 to 6 of 7 (foundation, authentication, employee management, attendance, the
 attendance report and polish) are in place. Deployment is still to do.
@@ -118,7 +118,24 @@ are skipped when it is not set.
   so earlier days keep the hours that applied to them.
 - The report and the employee's own history show overtime and missing hours for each attended day.
   Today and days with an open session are not compared yet. Days without a check-in are not counted
-  as missing, because the app does not know about weekends, holidays or leave.
+  as missing, because the app does not know about weekends or holidays. Approved leave does not
+  change the report.
+
+## How leave and days off work
+
+- Employees ask for **leave** (up to 90 days) or a single **day off** under **Time off**, with a
+  reason. Requests start today or later and cannot overlap another pending or approved one.
+- Administrators approve or decline under **Time off** or in the conversation, with an optional note.
+  They can withdraw an approval. The employee can cancel a request until it is decided.
+- Numbers in the navigation show waiting requests to administrators and new decisions to employees.
+
+## How messages work
+
+- Each employee has one conversation, which all administrators share. Administrators start one from
+  the employee's profile. Employees cannot open each other's conversations.
+- Leave and day off requests appear in the conversation between the messages.
+- An open conversation checks for new messages every 5 seconds. A message counts as read for all
+  administrators once one of them opens it.
 
 ## How corrections work
 

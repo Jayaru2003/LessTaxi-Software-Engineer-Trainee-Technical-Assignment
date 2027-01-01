@@ -23,6 +23,11 @@ export function requireSelfOrAdmin(req, res, next) {
   requireRole(isSelf ? req.user.role : ROLES.ADMIN)(req, res, next);
 }
 
+// Use after requireAuth on routes for everyone who has finished setting up their login.
+export function requireAnyRole(req, res, next) {
+  requireRole(req.user.role)(req, res, next);
+}
+
 // Use after requireAuth. Also blocks anyone still using a temporary password.
 export function requireRole(role) {
   return (req, res, next) => {

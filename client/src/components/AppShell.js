@@ -33,7 +33,7 @@ export function AppHeader({ role, user }) {
         <Link href="/" className="inline-flex min-h-11 items-center rounded-lg">
           <Brand />
         </Link>
-        {role === "admin" && <MainNav />}
+        <MainNav role={role} />
         {user && <UserMenu user={user} />}
       </div>
     </header>

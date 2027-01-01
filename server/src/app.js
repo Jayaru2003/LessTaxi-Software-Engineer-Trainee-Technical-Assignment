@@ -4,8 +4,10 @@ import helmet from 'helmet';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import attendanceRoutes from './routes/attendance.routes.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
+import conversationRoutes from './routes/conversation.routes.js';
 import employeeRoutes from './routes/employee.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import leaveRequestRoutes from './routes/leaveRequest.routes.js';
 import reportRoutes from './routes/report.routes.js';
 import sessionRoutes from './routes/session.routes.js';
 
@@ -30,6 +32,8 @@ export function createApp() {
   app.use('/api/attendance', attendanceRoutes);
   app.use('/api/reports', reportRoutes);
   app.use('/api/sessions', sessionRoutes);
+  app.use('/api/leave-requests', leaveRequestRoutes);
+  app.use('/api/conversations', conversationRoutes);
 
   // These must stay last: unknown routes first, then every error.
   app.use(notFound);
