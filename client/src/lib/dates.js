@@ -9,6 +9,16 @@ export function formatTime(timestamp, timeZone) {
   return format(timestamp, { timeZone, hour: "2-digit", minute: "2-digit" });
 }
 
+// A time with seconds, such as "09:02:45".
+export function formatClock(timestamp, timeZone) {
+  return format(timestamp, {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
 // The calendar day of a timestamp, such as "Thu, 31 Dec".
 export function formatTimestampDay(timestamp, timeZone) {
   return format(timestamp, {

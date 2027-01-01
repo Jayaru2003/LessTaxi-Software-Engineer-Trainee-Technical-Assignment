@@ -7,12 +7,12 @@ function subscribe(onChange) {
   return () => clearInterval(timer);
 }
 
-// The current time to the minute, kept up to date. It is null in the HTML from
-// the server, whose clock would not match the one in the browser.
-export function useNow() {
+// The current time, rounded down to `step` milliseconds and kept up to date. It is
+// null in the HTML from the server, whose clock would not match the browser's.
+export function useNow(step = MINUTE) {
   return useSyncExternalStore(
     subscribe,
-    () => Math.floor(Date.now() / MINUTE) * MINUTE,
+    () => Math.floor(Date.now() / step) * step,
     () => null,
   );
 }
