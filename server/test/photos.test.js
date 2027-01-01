@@ -132,6 +132,15 @@ describe('photos with a database', needsDatabase, () => {
     assert.equal((await agent.get(path)).body.error.code, 'PASSWORD_CHANGE_REQUIRED');
   });
 
+  test('a promoted employee still sees their own photo', async () => {
+    await upload(JPEG);
+    const agent = await login(employee);
+    assert.equal((await admin.post(`/api/employees/${employee.id}/promote`)).status, 200);
+    const own = await agent.get(path);
+    assert.equal(own.status, 200);
+    assert.deepEqual(own.body, JPEG);
+  });
+
   test('only administrators can change photos, and only those of employees', async () => {
     const agent = await login(employee);
     assert.equal((await upload(JPEG, 'image/jpeg', path, agent)).status, 403);

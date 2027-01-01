@@ -88,7 +88,7 @@ describe('reports with a database', needsDatabase, () => {
     const res = await report({ employeeId: employee.id, month: '2026-11' });
     assert.equal(res.status, 200);
     assert.equal(res.body.employee.employeeId, 'EMP-0001');
-    assert.equal(res.body.month, '2026-11');
+    assert.equal(res.body.value, '2026-11');
     assert.deepEqual(totals(res), [
       465,
       [
@@ -148,7 +148,7 @@ describe('reports with a database', needsDatabase, () => {
 
   test('the month defaults to the current one and bad input is refused', async () => {
     const current = await report({ employeeId: employee.id });
-    assert.equal(current.body.month, toWorkDate(new Date()).slice(0, 7));
+    assert.equal(current.body.value, toWorkDate(new Date()).slice(0, 7));
 
     assert.ok((await report({ month: '2026-11' })).body.error.details.employeeId);
     for (const month of ['', '2026-13', 'nonsense']) {

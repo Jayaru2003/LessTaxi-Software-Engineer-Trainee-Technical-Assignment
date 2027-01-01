@@ -1,8 +1,8 @@
 import AppShell from "@/components/AppShell";
 import AttendanceButton from "@/components/AttendanceButton";
+import AttendanceHistory from "@/components/AttendanceHistory";
 import DayRibbon, { RibbonHours } from "@/components/DayRibbon";
 import Elapsed from "@/components/Elapsed";
-import MonthlyAttendance from "@/components/MonthlyAttendance";
 import SessionList from "@/components/SessionList";
 import { Avatar } from "@/components/ui";
 import {
@@ -10,28 +10,28 @@ import {
   formatDuration,
   formatTime,
   formatTimestampDay,
-  isMonth,
 } from "@/lib/dates";
+import { periodOf, readPeriod } from "@/lib/period";
 import { apiGet, requireUser } from "@/lib/session";
 
 export const metadata = { title: "My attendance | HR & Attendance" };
 
 export default async function EmployeePage({ searchParams }) {
   const user = await requireUser("employee");
-  const { month: monthParam } = await searchParams;
   const today = await apiGet("/attendance/today");
-  const currentMonth = today.date.slice(0, 7);
-  // Anything that is not a past month falls back to the current one.
-  const month =
-    isMonth(monthParam) && monthParam < currentMonth ? monthParam : currentMonth;
-  const history = await apiGet(`/attendance/history?month=${month}`);
+  const chosen = readPeriod(await searchParams);
+  const period = chosen?.period ?? "month";
+  // A period in the future falls back to the current one.
+  const current = periodOf(period, today.date);
+  const value = chosen && chosen.value < current ? chosen.value : current;
+  const history = await apiGet(`/attendance/history?${period}=${value}`);
 
   return (
     <AppShell user={user} hero={<Today today={today} user={user} />}>
-      <MonthlyAttendance
+      <AttendanceHistory
         title="History"
         attendance={history}
-        hrefForMonth={(target) => `/employee?month=${target}`}
+        path="/employee"
       />
     </AppShell>
   );

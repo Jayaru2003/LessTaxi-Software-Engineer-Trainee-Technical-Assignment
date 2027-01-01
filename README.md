@@ -82,6 +82,10 @@ are skipped when it is not set.
   stored, so if it is lost, reset the password again.
 - Deactivating an account logs the employee out immediately and keeps their records. After
   reactivation they log in again with the same password.
+- **Make administrator** on an employee's profile gives them full administrator access with the same
+  login. They leave the employee list and can no longer check in. Their attendance records stay in
+  the database but are no longer shown. The employee must be active and checked out, and the app
+  cannot undo it.
 
 ## How employee photos work
 
@@ -114,7 +118,24 @@ are skipped when it is not set.
   so earlier days keep the hours that applied to them.
 - The report and the employee's own history show overtime and missing hours for each attended day.
   Today and days with an open session are not compared yet. Days without a check-in are not counted
-  as missing, because the app does not know about weekends, holidays or leave.
+  as missing, because the app does not know about weekends or holidays. Approved leave does not
+  change the report.
+
+## How leave and days off work
+
+- Employees ask for **leave** (up to 90 days) or a single **day off** under **Time off**, with a
+  reason. Requests start today or later and cannot overlap another pending or approved one.
+- Administrators approve or decline under **Time off** or in the conversation, with an optional note.
+  They can withdraw an approval. The employee can cancel a request until it is decided.
+- Numbers in the navigation show waiting requests to administrators and new decisions to employees.
+
+## How messages work
+
+- Each employee has one conversation, which all administrators share. Administrators start one from
+  the employee's profile. Employees cannot open each other's conversations.
+- Leave and day off requests appear in the conversation between the messages.
+- An open conversation checks for new messages every 5 seconds. A message counts as read for all
+  administrators once one of them opens it.
 
 ## How corrections work
 
@@ -126,7 +147,9 @@ are skipped when it is not set.
 
 ## How the attendance report works
 
-- An administrator picks an employee and a month under **Reports**, or opens the report from the
-  employee's profile. Deactivated employees can still be chosen.
-- It lists every session with daily totals and a monthly total. Employees see the same figures in
-  their own history, because both use the same calculation.
+- An administrator picks an employee under **Reports**, or opens the report from the employee's
+  profile. Deactivated employees can still be chosen.
+- **Daily**, **Monthly** and **Yearly** choose the period. A day or month lists every session with
+  daily totals. A year shows one row per month, which opens that month.
+- Employees have the same filter and see the same figures in their own history, because both use
+  the same calculation.

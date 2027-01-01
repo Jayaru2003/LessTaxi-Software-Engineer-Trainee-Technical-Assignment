@@ -33,6 +33,7 @@ router.put(
   employees.setRequiredHours,
 );
 router.post('/:id/reset-password', employees.resetEmployeePassword);
+router.post('/:id/promote', employees.promoteEmployee);
 
 router
   .route('/:id/photo')

@@ -52,16 +52,6 @@ export function formatDuration(minutes) {
   return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
 
-export function isMonth(value) {
-  return typeof value === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(value);
-}
-
-// shiftMonth("2026-12", 1) is "2027-01".
-export function shiftMonth(month, offset) {
-  const [year, number] = month.split("-").map(Number);
-  return new Date(Date.UTC(year, number - 1 + offset)).toISOString().slice(0, 7);
-}
-
 // Such as "Thu, 31 Dec 2026, 09:02".
 export function formatDateTime(timestamp, timeZone) {
   return format(timestamp, {

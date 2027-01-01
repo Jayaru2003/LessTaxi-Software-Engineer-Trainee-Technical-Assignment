@@ -43,6 +43,12 @@ export default async function EmployeePage({ params }) {
           >
             Edit details
           </ButtonLink>
+          <ButtonLink
+            href={`/admin/messages/${employee.id}`}
+            variant="secondary"
+          >
+            Message
+          </ButtonLink>
           <ButtonLink href={`/admin/reports?employee=${employee.id}`}>
             Attendance report
           </ButtonLink>

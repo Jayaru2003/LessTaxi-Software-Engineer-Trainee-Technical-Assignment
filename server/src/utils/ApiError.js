@@ -8,3 +8,10 @@ export class ApiError extends Error {
     this.details = details;
   }
 }
+
+// A problem with one form field that only the controller can find.
+export function invalidField(field, message) {
+  return new ApiError(400, 'VALIDATION_ERROR', 'Please check the highlighted fields.', {
+    [field]: message,
+  });
+}

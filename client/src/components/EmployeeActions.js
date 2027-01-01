@@ -6,10 +6,10 @@ import { apiRequest } from "@/lib/api";
 import TemporaryPassword from "./TemporaryPassword";
 import { Button, ErrorMessage } from "./ui";
 
-// Account actions on the profile page. Those that log the employee out ask first.
+// Account actions on the profile page. Those with lasting effects ask first.
 export default function EmployeeActions({ employee }) {
   const router = useRouter();
-  const [confirming, setConfirming] = useState(null); // "deactivate", "reset" or null
+  const [confirming, setConfirming] = useState(null); // "deactivate", "reset", "promote" or null
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState(null);
   const [newPassword, setNewPassword] = useState(null);
@@ -46,6 +46,20 @@ export default function EmployeeActions({ employee }) {
       setNewPassword(temporaryPassword);
     });
 
+  const promote = async () => {
+    setError(null);
+    setIsBusy(true);
+    try {
+      await apiRequest(`/employees/${employee.id}/promote`, { method: "POST" });
+      // Administrators have no employee profile, so this page no longer exists.
+      router.replace("/admin");
+    } catch (requestError) {
+      if (requestError.code === "NOT_AUTHENTICATED") router.replace("/login");
+      else setError(requestError.message);
+      setIsBusy(false);
+    }
+  };
+
   const confirmations = {
     deactivate: {
       question: `Deactivate ${employee.fullName}?`,
@@ -60,6 +74,13 @@ export default function EmployeeActions({ employee }) {
         "Their current password stops working and they will be logged out. You will get a new temporary password to share.",
       label: "Reset password",
       onConfirm: resetPassword,
+    },
+    promote: {
+      question: `Make ${employee.fullName} an administrator?`,
+      detail:
+        "They will be able to manage all employees and attendance. They leave the employee list, can no longer check in, and their attendance report is no longer shown. This cannot be undone in the app.",
+      label: "Make administrator",
+      onConfirm: promote,
     },
   };
   const confirmation = confirmations[confirming];
@@ -119,6 +140,15 @@ export default function EmployeeActions({ employee }) {
           >
             Reset password
           </Button>
+          {employee.isActive && (
+            <Button
+              variant="secondary"
+              disabled={isBusy}
+              onClick={() => setConfirming("promote")}
+            >
+              Make administrator
+            </Button>
+          )}
           {employee.isActive ? (
             <Button
               variant="secondary"
