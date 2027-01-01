@@ -1,19 +1,13 @@
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { AttendanceSession, SESSION_STATUS } from '../models/AttendanceSession.js';
-import { ApiError } from '../utils/ApiError.js';
+import { ApiError, invalidField } from '../utils/ApiError.js';
 import { fromLocalTime, toLocalTime, toWorkDate } from '../utils/dates.js';
 import { findEmployee } from './employee.controller.js';
 
 // Corrections by administrators. Employees can only check in and out.
 
 const MAX_SESSION_MS = 24 * 60 * 60 * 1000;
-
-function invalidField(field, message) {
-  return new ApiError(400, 'VALIDATION_ERROR', 'Please check the highlighted fields.', {
-    [field]: message,
-  });
-}
 
 async function findSession(id) {
   const session =

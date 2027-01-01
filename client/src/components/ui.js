@@ -160,17 +160,26 @@ export function StatusBadge({ isActive }) {
   );
 }
 
-export function TextField({ label, name, hint, error, action, ...props }) {
-  const noteId = `${name}-note`;
+// Pass `id` when the same field can be on a page more than once.
+export function TextField({
+  label,
+  name,
+  id = name,
+  hint,
+  error,
+  action,
+  ...props
+}) {
+  const noteId = `${id}-note`;
   const note = error ?? hint;
   return (
     <div>
-      <label htmlFor={name} className="block text-sm font-semibold">
+      <label htmlFor={id} className="block text-sm font-semibold">
         {label}
       </label>
       <div className="relative mt-1.5">
         <input
-          id={name}
+          id={id}
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? noteId : undefined}
@@ -185,6 +194,30 @@ export function TextField({ label, name, hint, error, action, ...props }) {
           className={`mt-1.5 text-sm ${error ? "text-red-700" : "text-muted"}`}
         >
           {note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function TextArea({ label, name, error, ...props }) {
+  const noteId = `${name}-note`;
+  return (
+    <div>
+      <label htmlFor={name} className="block text-sm font-semibold">
+        {label}
+      </label>
+      <textarea
+        id={name}
+        name={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? noteId : undefined}
+        className={`${inputClass} mt-1.5 h-auto! py-2 ${error ? "border-red-600" : "border-field"}`}
+        {...props}
+      />
+      {error && (
+        <p id={noteId} className="mt-1.5 text-sm text-red-700">
+          {error}
         </p>
       )}
     </div>

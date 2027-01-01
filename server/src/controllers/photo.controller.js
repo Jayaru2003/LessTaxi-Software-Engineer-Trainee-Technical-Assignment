@@ -4,7 +4,9 @@ import { detectImageType } from '../utils/imageType.js';
 import { findEmployee } from './employee.controller.js';
 
 export async function getPhoto(req, res) {
-  const employee = await findEmployee(req.params.id);
+  // An administrator who was promoted still has the photo from before.
+  const isSelf = req.params.id === req.user.id;
+  const employee = isSelf ? req.user : await findEmployee(req.params.id);
   const photo = await EmployeePhoto.findById(employee._id);
   if (!photo) throw new ApiError(404, 'PHOTO_NOT_FOUND', 'This employee has no photo.');
   // The address includes the photo version, so a new photo is always fetched.

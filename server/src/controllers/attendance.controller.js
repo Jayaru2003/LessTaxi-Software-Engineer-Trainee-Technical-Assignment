@@ -2,7 +2,7 @@ import { env } from '../config/env.js';
 import { AttendanceSession, SESSION_STATUS } from '../models/AttendanceSession.js';
 import { ApiError } from '../utils/ApiError.js';
 import { toWorkDate } from '../utils/dates.js';
-import { getMonthlyAttendance, totalMinutes } from '../utils/monthlyAttendance.js';
+import { getAttendanceHistory, totalMinutes } from '../utils/attendanceHistory.js';
 import { requiredMinutesOn } from '../utils/requiredHours.js';
 
 // The employee always comes from the login (req.user), never from the request itself.
@@ -60,5 +60,5 @@ export async function getToday(req, res) {
 }
 
 export async function getHistory(req, res) {
-  res.json(await getMonthlyAttendance(req.user, req.query.month));
+  res.json(await getAttendanceHistory(req.user, req.query));
 }
