@@ -63,15 +63,16 @@ export async function getAttendanceHistory(employee, query) {
   const days = [...byDate].map(([date, daySessions]) => {
     const workedMinutes = totalMinutes(daySessions);
     const requiredMinutes = requiredMinutesOn(employee, date);
-    // The working day may not be over yet, so there is nothing to compare.
-    const isUnfinished =
-      date === today || daySessions.some((session) => session.status === SESSION_STATUS.OPEN);
+    const balance = workedMinutes - requiredMinutes;
+    const hasOpenSession = daySessions.some(({ status }) => status === SESSION_STATUS.OPEN);
+    // Time missing today can still be worked, but overtime can only grow.
+    const isUndecided = hasOpenSession || (date === today && balance < 0);
     return {
       date,
       workedMinutes,
       requiredMinutes,
-      // Above zero is overtime, below zero is missing time.
-      balanceMinutes: isUnfinished ? null : workedMinutes - requiredMinutes,
+      // Above zero is overtime, below zero is missing time, null is not known yet.
+      balanceMinutes: isUndecided ? null : balance,
       sessions: daySessions.map((session) => session.toPublic()),
     };
   });

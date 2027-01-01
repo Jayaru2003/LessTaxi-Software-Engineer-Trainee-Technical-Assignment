@@ -117,7 +117,8 @@ are skipped when it is not set.
 - Every change has a start date. It applies from that day on and replaces changes planned after it,
   so earlier days keep the hours that applied to them.
 - The report and the employee's own history show overtime and missing hours for each attended day.
-  Today and days with an open session are not compared yet. Days without a check-in are not counted
+  Overtime today counts after check-out, but missing hours only once the day is over. Days with an
+  open session are not compared yet. Days without a check-in are not counted
   as missing, because the app does not know about weekends or holidays. Approved leave does not
   change the report.
 

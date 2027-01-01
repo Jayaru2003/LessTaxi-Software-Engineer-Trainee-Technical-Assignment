@@ -117,7 +117,7 @@ export default function AttendanceHistory({
             Overtime and missing hours compare each attended day with its
             required hours.
             {hasUnfinishedDay &&
-              " Today, and days with a session in progress, are not compared yet."}
+              " Missing hours for today are counted once the day is over, and days with a session in progress are not compared yet."}
           </p>
 
           {period === "year" ? (

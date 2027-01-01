@@ -93,13 +93,30 @@ describe('required hours with a database', needsDatabase, () => {
     assert.equal(body.missingMinutes, 60);
   });
 
-  test('today is not compared before it is over', async () => {
+  test('missing time today is not counted before the day is over', async () => {
     const now = new Date();
     await addSession(new Date(now - 60_000), now);
     const body = await report(toWorkDate(new Date(now - 60_000)).slice(0, 7));
     const day = body.days.find(({ date }) => date === toWorkDate(now));
     // Only absent when this runs in the first minute after midnight.
     if (day) assert.equal(day.balanceMinutes, null);
+  });
+
+  test('overtime today is counted after check-out', async () => {
+    const now = new Date();
+    const start = new Date(now - 3 * 60_000);
+    const date = toWorkDate(start);
+    employee.requiredHours = [{ fromDate: '2026-01-01', minutesPerDay: 1 }];
+    await employee.save();
+
+    const session = await addSession(start); // still open: not compared
+    assert.equal((await report(date.slice(0, 7))).overtimeMinutes, 0);
+
+    await session.set({ checkOutAt: now, status: 'closed' }).save();
+    const body = await report(date.slice(0, 7));
+    assert.equal(body.days.find((day) => day.date === date).balanceMinutes, 2);
+    assert.equal(body.overtimeMinutes, 2);
+    assert.equal(body.missingMinutes, 0);
   });
 
   test('a change applies from its date and leaves earlier days alone', async () => {

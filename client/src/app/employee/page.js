@@ -1,6 +1,7 @@
 import AppShell from "@/components/AppShell";
 import AttendanceButton from "@/components/AttendanceButton";
 import AttendanceHistory from "@/components/AttendanceHistory";
+import Clock from "@/components/Clock";
 import DayRibbon, { RibbonHours } from "@/components/DayRibbon";
 import Elapsed from "@/components/Elapsed";
 import SessionList from "@/components/SessionList";
@@ -61,9 +62,12 @@ function Today({ today, user }) {
               className="size-16 text-xl sm:size-24 sm:text-3xl"
             />
             <div className="min-w-0">
-              <h2 id="today-heading" className="text-lilac">
-                Today, {formatDate(date)}
-              </h2>
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <h2 id="today-heading" className="text-lilac">
+                  Today, {formatDate(date)}
+                </h2>
+                <Clock timeZone={timeZone} className="text-lg font-semibold" />
+              </div>
               <p
                 role="status"
                 className="mt-1 font-display text-3xl leading-tight font-semibold text-balance sm:text-5xl"
