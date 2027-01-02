@@ -118,9 +118,26 @@ are skipped when it is not set.
   so earlier days keep the hours that applied to them.
 - The report and the employee's own history show overtime and missing hours for each attended day.
   Overtime today counts after check-out, but missing hours only once the day is over. Days with an
-  open session are not compared yet. Days without a check-in are not counted
-  as missing, because the app does not know about weekends or holidays. Approved leave does not
-  change the report.
+  open session are not compared yet.
+- Nothing is required on Saturdays, Sundays and holidays, so all work on those days is overtime.
+
+## How absences are counted
+
+- A past weekday without a check-in is **approved leave** when an approved request covers it, and
+  **unapproved leave** otherwise: nobody asked, or the request is still waiting or was declined.
+- Weekends and holidays are never counted, and today only once it is over. Counting starts the day
+  after the account was created and skips days on which it was deactivated.
+- Absences are counted in days. They do not add missing hours.
+
+## How the calendar works
+
+- Administrators and employees see the same Sri Lankan holidays and festivals under **Calendar**.
+  Administrators also see the time off of all employees, and employees see their own.
+- The public holidays of 2026 and 2027 are built in, in `server/src/utils/sriLankanHolidays.js`.
+  Later years have to be added there, or in the calendar, once they are published.
+- Administrators can add and remove dates, for example when a festival moves with the sighting of
+  the moon. A **holiday** is a day off. A **festival** is only shown and stays a working day.
+- A change also applies to the overtime and absences of earlier days.
 
 ## How leave and days off work
 

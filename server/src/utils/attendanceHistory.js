@@ -1,7 +1,9 @@
 import { env } from '../config/env.js';
 import { AttendanceSession, SESSION_STATUS } from '../models/AttendanceSession.js';
+import { findAbsences } from './absences.js';
 import { ApiError } from './ApiError.js';
 import { toWorkDate } from './dates.js';
+import { dayOffReason, findHolidays } from './holidays.js';
 import { requiredMinutesOn } from './requiredHours.js';
 
 export function totalMinutes(sessions) {
@@ -54,21 +56,27 @@ export async function getAttendanceHistory(employee, query) {
 
   // Work dates are YYYY-MM-DD text, so they sort and compare in date order.
   // "-99" comes after every date that starts with the value.
-  const sessions = await AttendanceSession.find({
-    employee: employee._id,
-    workDate: { $gte: value, $lte: `${value}-99` },
-  }).sort({ checkInAt: 1 });
+  const [sessions, holidays] = await Promise.all([
+    AttendanceSession.find({
+      employee: employee._id,
+      workDate: { $gte: value, $lte: `${value}-99` },
+    }).sort({ checkInAt: 1 }),
+    findHolidays(value),
+  ]);
 
   const byDate = Map.groupBy(sessions, (session) => session.workDate);
   const days = [...byDate].map(([date, daySessions]) => {
     const workedMinutes = totalMinutes(daySessions);
-    const requiredMinutes = requiredMinutesOn(employee, date);
+    // Nothing is required on weekends and holidays, so all work is overtime.
+    const dayOff = dayOffReason(date, holidays);
+    const requiredMinutes = dayOff ? 0 : requiredMinutesOn(employee, date);
     const balance = workedMinutes - requiredMinutes;
     const hasOpenSession = daySessions.some(({ status }) => status === SESSION_STATUS.OPEN);
     // Time missing today can still be worked, but overtime can only grow.
     const isUndecided = hasOpenSession || (date === today && balance < 0);
     return {
       date,
+      dayOff,
       workedMinutes,
       requiredMinutes,
       // Above zero is overtime, below zero is missing time, null is not known yet.
@@ -77,6 +85,14 @@ export async function getAttendanceHistory(employee, query) {
     };
   });
   const balances = days.map((day) => day.balanceMinutes ?? 0);
+  const absences = await findAbsences({
+    employee,
+    period: value,
+    today,
+    holidays,
+    attendedDates: new Set(byDate.keys()),
+  });
+  const approvedLeaveDays = absences.filter(({ isApproved }) => isApproved).length;
 
   return {
     period,
@@ -87,6 +103,9 @@ export async function getAttendanceHistory(employee, query) {
     // Kept apart: overtime on one day does not hide missing time on another.
     overtimeMinutes: balances.reduce((total, balance) => total + Math.max(balance, 0), 0),
     missingMinutes: balances.reduce((total, balance) => total + Math.max(-balance, 0), 0),
+    approvedLeaveDays,
+    unapprovedLeaveDays: absences.length - approvedLeaveDays,
     days: days.reverse(), // latest day first
+    absences: absences.reverse(), // working days without a check-in
   };
 }

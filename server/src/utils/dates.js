@@ -15,6 +15,13 @@ export function toWorkDate(date) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
+// The calendar day after a day such as "2026-12-31".
+export function nextDay(date) {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+}
+
 const timeFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: env.businessTimeZone,
   hour: '2-digit',
