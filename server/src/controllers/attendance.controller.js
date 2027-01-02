@@ -3,6 +3,7 @@ import { AttendanceSession, SESSION_STATUS } from '../models/AttendanceSession.j
 import { ApiError } from '../utils/ApiError.js';
 import { toWorkDate } from '../utils/dates.js';
 import { getAttendanceHistory, totalMinutes } from '../utils/attendanceHistory.js';
+import { dayOffReason, findHolidays } from '../utils/holidays.js';
 import { requiredMinutesOn } from '../utils/requiredHours.js';
 
 // The employee always comes from the login (req.user), never from the request itself.
@@ -43,11 +44,13 @@ export async function checkOut(req, res) {
 export async function getToday(req, res) {
   const today = toWorkDate(new Date());
   const employee = req.user._id;
-  const [sessions, openSession] = await Promise.all([
+  const [sessions, openSession, holidays] = await Promise.all([
     AttendanceSession.find({ employee, workDate: today }).sort({ checkInAt: 1 }),
     // Looked up separately because it may have started before midnight.
     AttendanceSession.findOne({ employee, status: SESSION_STATUS.OPEN }),
+    findHolidays(today),
   ]);
+  const dayOff = dayOffReason(today, holidays);
 
   res.json({
     date: today,
@@ -55,7 +58,8 @@ export async function getToday(req, res) {
     openSession: openSession?.toPublic() ?? null,
     sessions: sessions.map((session) => session.toPublic()),
     workedMinutes: totalMinutes(sessions),
-    requiredMinutes: requiredMinutesOn(req.user, today),
+    dayOff,
+    requiredMinutes: dayOff ? 0 : requiredMinutesOn(req.user, today),
   });
 }
 

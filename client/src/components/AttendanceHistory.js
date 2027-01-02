@@ -36,6 +36,9 @@ export default function AttendanceHistory({
     workedMinutes,
     overtimeMinutes,
     missingMinutes,
+    absences,
+    approvedLeaveDays,
+    unapprovedLeaveDays,
   } = attendance;
   const hrefFor = (targetPeriod, target) =>
     `${path}?${new URLSearchParams({ ...params, [targetPeriod]: target })}`;
@@ -87,7 +90,7 @@ export default function AttendanceHistory({
         hrefFor={hrefFor}
       />
 
-      {days.length === 0 ? (
+      {days.length === 0 && absences.length === 0 ? (
         <div className="mt-6">
           <EmptyState title="Nothing recorded">
             There are no check-ins {period === "day" ? "on" : "in"}{" "}
@@ -112,18 +115,30 @@ export default function AttendanceHistory({
               label="Missing hours"
               value={formatDuration(missingMinutes)}
             />
+            <Figure label="Approved leave" value={formatDays(approvedLeaveDays)} />
+            <Figure
+              label="Unapproved leave"
+              value={formatDays(unapprovedLeaveDays)}
+            />
           </dl>
           <p className="mt-3 max-w-prose text-sm text-muted">
             Overtime and missing hours compare each attended day with its
-            required hours.
+            required hours. All work on weekends and holidays is overtime.
+            Unapproved leave is a past weekday, other than a holiday, without a
+            check-in or approved leave.
             {hasUnfinishedDay &&
               " Missing hours for today are counted once the day is over, and days with a session in progress are not compared yet."}
           </p>
 
           {period === "year" ? (
-            <MonthTotals days={days} hrefFor={hrefFor} />
+            <MonthTotals days={days} absences={absences} hrefFor={hrefFor} />
           ) : (
-            <DayList days={days} timeZone={timeZone} canCorrect={canCorrect} />
+            <DayList
+              days={days}
+              absences={absences}
+              timeZone={timeZone}
+              canCorrect={canCorrect}
+            />
           )}
         </>
       )}
@@ -205,8 +220,13 @@ function PeriodFilter({ attendance, path, params, hrefFor }) {
   );
 }
 
-// Every attended day with its sessions.
-function DayList({ days, timeZone, canCorrect }) {
+function formatDays(count) {
+  return `${count} ${count === 1 ? "day" : "days"}`;
+}
+
+// Every attended day with its sessions, and the working days without any.
+function DayList({ days, absences, timeZone, canCorrect }) {
+  const rows = [...days, ...absences].sort((a, b) => (a.date < b.date ? 1 : -1));
   return (
     <div className="mt-6 overflow-hidden rounded-xl border border-line bg-white">
       <div
@@ -219,43 +239,88 @@ function DayList({ days, timeZone, canCorrect }) {
         <span className="text-right">Total</span>
       </div>
       <ul className="divide-y divide-line">
-        {days.map((day) => (
-          <li
-            key={day.date}
-            className={`${dayGrid} py-4 max-lg:grid-cols-[minmax(0,1fr)_auto]`}
-          >
-            <span className="font-semibold">{formatDate(day.date)}</span>
-            <div className="max-lg:order-last max-lg:col-span-2 lg:pt-1.5">
-              <DayRibbon
-                date={day.date}
-                sessions={day.sessions}
-                timeZone={timeZone}
-              />
-            </div>
-            <div className="max-lg:order-last max-lg:col-span-2">
-              <SessionList
-                sessions={day.sessions}
-                timeZone={timeZone}
-                canCorrect={canCorrect}
-              />
-            </div>
-            <div className="text-right tabular-nums">
-              <p className="font-semibold">
-                <span className="sr-only">Total </span>
-                {formatDuration(day.workedMinutes)}
-              </p>
-              <Balance minutes={day.balanceMinutes} />
-            </div>
-          </li>
-        ))}
+        {rows.map((day) =>
+          day.sessions ? (
+            <li
+              key={day.date}
+              className={`${dayGrid} py-4 max-lg:grid-cols-[minmax(0,1fr)_auto]`}
+            >
+              <span>
+                <span className="font-semibold">{formatDate(day.date)}</span>
+                {day.dayOff && (
+                  <span className="block text-sm text-muted">{day.dayOff}</span>
+                )}
+              </span>
+              <div className="max-lg:order-last max-lg:col-span-2 lg:pt-1.5">
+                <DayRibbon
+                  date={day.date}
+                  sessions={day.sessions}
+                  timeZone={timeZone}
+                />
+              </div>
+              <div className="max-lg:order-last max-lg:col-span-2">
+                <SessionList
+                  sessions={day.sessions}
+                  timeZone={timeZone}
+                  canCorrect={canCorrect}
+                />
+              </div>
+              <div className="text-right tabular-nums">
+                <p className="font-semibold">
+                  <span className="sr-only">Total </span>
+                  {formatDuration(day.workedMinutes)}
+                </p>
+                <Balance minutes={day.balanceMinutes} />
+              </div>
+            </li>
+          ) : (
+            <AbsenceRow key={day.date} absence={day} />
+          ),
+        )}
       </ul>
     </div>
   );
 }
 
+const requestNotes = {
+  pending: "The request is waiting for a decision.",
+  declined: "The request was declined.",
+};
+
+function AbsenceRow({ absence }) {
+  const { date, isApproved, requestStatus } = absence;
+  return (
+    <li className="flex flex-wrap items-baseline gap-x-8 gap-y-1 px-4 py-4 sm:px-6">
+      <span className="font-semibold lg:w-[6.5rem]">{formatDate(date)}</span>
+      <span
+        className={`font-medium ${isApproved ? "text-green-800" : "text-red-700"}`}
+      >
+        {isApproved ? "Approved leave" : "Unapproved leave"}
+      </span>
+      {!isApproved && (
+        <span className="text-sm text-muted">
+          {requestNotes[requestStatus] ?? "No leave was requested."}
+        </span>
+      )}
+    </li>
+  );
+}
+
 // A whole year has too many days to list, so each month is one row.
-function MonthTotals({ days, hrefFor }) {
-  const months = [...Map.groupBy(days, (day) => periodOf("month", day.date))];
+function MonthTotals({ days, absences, hrefFor }) {
+  const monthOf = (day) => periodOf("month", day.date);
+  const daysByMonth = Map.groupBy(days, monthOf);
+  const absencesByMonth = Map.groupBy(absences, monthOf);
+  const months = [...new Set([...days, ...absences].map(monthOf))]
+    .sort()
+    .reverse()
+    .map((month) => ({
+      month,
+      monthDays: daysByMonth.get(month) ?? [],
+      unapprovedDays: (absencesByMonth.get(month) ?? []).filter(
+        ({ isApproved }) => !isApproved,
+      ).length,
+    }));
   const sum = (monthDays, minutesOf) =>
     monthDays.reduce((total, day) => total + minutesOf(day), 0);
   const cell = "px-1.5 py-4 text-right sm:px-6";
@@ -272,6 +337,10 @@ function MonthTotals({ days, hrefFor }) {
               Days attended
             </th>
             <th scope="col" className="px-1.5 text-right sm:px-6">
+              <span className="max-sm:hidden">Unapproved leave</span>
+              <span className="sm:hidden">Unappr.</span>
+            </th>
+            <th scope="col" className="px-1.5 text-right sm:px-6">
               Overtime
             </th>
             <th scope="col" className="px-1.5 text-right sm:px-6">
@@ -283,7 +352,7 @@ function MonthTotals({ days, hrefFor }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
-          {months.map(([month, monthDays]) => (
+          {months.map(({ month, monthDays, unapprovedDays }) => (
             <tr key={month} className="whitespace-nowrap">
               <th scope="row" className="px-3 text-left font-semibold sm:px-6">
                 <Link
@@ -295,6 +364,7 @@ function MonthTotals({ days, hrefFor }) {
                 </Link>
               </th>
               <td className={`${cell} max-sm:hidden`}>{monthDays.length}</td>
+              <td className={cell}>{unapprovedDays}</td>
               <td className={cell}>
                 {formatDuration(
                   sum(monthDays, (day) => Math.max(day.balanceMinutes ?? 0, 0)),

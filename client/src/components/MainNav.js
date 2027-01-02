@@ -18,11 +18,13 @@ const linksByRole = {
       label: "Reports",
       paths: ["/admin/reports", "/admin/sessions"],
     },
+    { href: "/admin/calendar", label: "Calendar" },
     { href: "/admin/requests", label: "Time off", count: "requests" },
     { href: "/admin/messages", label: "Messages", count: "messages" },
   ],
   employee: [
     { href: "/employee", label: "Attendance" },
+    { href: "/employee/calendar", label: "Calendar" },
     { href: "/employee/requests", label: "Time off", count: "requests" },
     { href: "/employee/messages", label: "Messages", count: "messages" },
   ],
@@ -40,14 +42,14 @@ export default function MainNav({ role }) {
   return (
     <nav
       aria-label="Main"
-      className="flex gap-1 max-sm:order-last max-sm:w-full max-sm:pb-2 sm:mr-auto"
+      className="flex gap-1 max-sm:order-last max-sm:flex-wrap max-sm:gap-0 max-sm:w-full max-sm:pb-2 sm:mr-auto"
     >
       {[home, ...others].map((link) => (
         <Link
           key={link.href}
           href={link.href}
           aria-current={link === current ? "true" : undefined}
-          className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-medium transition-colors max-sm:flex-auto sm:px-3 md:px-4 ${link === current ? "bg-plum-deep text-white" : "text-lilac hover:text-white"}`}
+          className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-medium transition-colors max-sm:flex-auto max-sm:text-[0.8125rem] sm:px-3 md:px-4 ${link === current ? "bg-plum-deep text-white" : "text-lilac hover:text-white"}`}
         >
           <LinkLabel>{link.label}</LinkLabel>
           <CountBadge count={counts[link.count]} />

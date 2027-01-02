@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
+import Clock from "@/components/Clock";
 import LinkLabel from "@/components/LinkLabel";
 import SubmitButton from "@/components/SubmitButton";
 import {
@@ -12,6 +13,7 @@ import {
   PageHeader,
   StatusBadge,
 } from "@/components/ui";
+import { formatDate } from "@/lib/dates";
 import { apiGet, requireUser } from "@/lib/session";
 
 export const metadata = { title: "Employees | HR & Attendance" };
@@ -41,14 +43,26 @@ export default async function AdminPage({ searchParams }) {
   const search = typeof searchParam === "string" ? searchParam.trim() : "";
   const filter =
     filters.find(({ status }) => status === statusParam) ?? filters[0];
-  const { employees } = await apiGet(
-    `/employees?${new URLSearchParams({ search })}`,
-  );
+  const [{ employees }, { today, timeZone, holidays }] = await Promise.all([
+    apiGet(`/employees?${new URLSearchParams({ search })}`),
+    apiGet("/calendar"),
+  ]);
+  const events = holidays.filter(({ date }) => date === today);
   const shown = employees.filter(filter.matches);
 
   return (
     <AppShell user={user}>
-      <PageHeader title="Employees">
+      <PageHeader
+        title="Employees"
+        description={
+          <>
+            {formatDate(today)}{" "}
+            <Clock timeZone={timeZone} className="font-semibold text-ink" />
+            {events.length > 0 &&
+              ` ${events.map(({ name }) => name).join(", ")}`}
+          </>
+        }
+      >
         {(employees.length > 0 || search) && (
           <ButtonLink href="/admin/employees/required-hours" variant="secondary">
             Set required hours

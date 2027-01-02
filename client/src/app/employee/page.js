@@ -46,6 +46,7 @@ function Today({ today, user }) {
     sessions,
     workedMinutes,
     requiredMinutes,
+    dayOff,
   } = today;
   // A session left open on an earlier day is not in today's list.
   const startedEarlier = openSession !== null && openSession.workDate !== date;
@@ -65,6 +66,7 @@ function Today({ today, user }) {
               <div className="flex flex-wrap items-baseline gap-x-3">
                 <h2 id="today-heading" className="text-lilac">
                   Today, {formatDate(date)}
+                  {dayOff && ` (${dayOff})`}
                 </h2>
                 <Clock timeZone={timeZone} className="text-lg font-semibold" />
               </div>
@@ -100,7 +102,9 @@ function Today({ today, user }) {
           <Figure label="Completed today">
             {formatDuration(workedMinutes)}{" "}
             <span className="text-base font-medium whitespace-nowrap text-lilac">
-              of {formatDuration(requiredMinutes)}
+              {dayOff
+                ? "all overtime"
+                : `of ${formatDuration(requiredMinutes)}`}
             </span>
           </Figure>
           {openSession && (

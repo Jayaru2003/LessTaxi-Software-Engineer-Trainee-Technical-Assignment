@@ -32,6 +32,14 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: Object.values(ROLES), required: true },
     isActive: { type: Boolean, default: true },
     mustChangePassword: { type: Boolean, default: false },
+    // When the account was deactivated, so that those days are not counted as absent.
+    // The last one has no `toDate` while the account is deactivated.
+    inactivePeriods: [
+      new mongoose.Schema(
+        { fromDate: { type: String, required: true }, toDate: { type: String } },
+        { _id: false },
+      ),
+    ],
 
     // Stored in each login token. Increasing it makes all older tokens invalid.
     tokenVersion: { type: Number, default: 0 },
