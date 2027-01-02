@@ -6,6 +6,8 @@ working hours.
 **Status:** authentication, employee management, attendance and the attendance report are in place.
 Deployment is still to do.
 
+More detail on the architecture, database, API, business rules and testing is in [Docs](Docs/README.md).
+
 ## Requirements
 
 - Node.js 22 or newer
