@@ -6,6 +6,8 @@ working hours.
 **Status:** steps 1 to 6 of 7 (foundation, authentication, employee management, attendance, the
 attendance report and polish) are in place. Deployment is still to do.
 
+More detail on the architecture, database, API, business rules and testing is in [Docs](Docs/README.md).
+
 ## Requirements
 
 - Node.js 22 or newer
