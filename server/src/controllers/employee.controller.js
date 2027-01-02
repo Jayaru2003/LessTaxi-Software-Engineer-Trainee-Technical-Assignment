@@ -145,11 +145,29 @@ export async function setAllRequiredHours(req, res) {
 
 export async function setEmployeeStatus(req, res) {
   const { isActive } = req.body;
-  const update = { $set: { isActive } };
-  // Without this, logins from before the deactivation would work again on reactivation.
-  if (!isActive) update.$inc = { tokenVersion: 1 };
+  const today = toWorkDate(new Date());
+  const periods = { $ifNull: ['$inactivePeriods', []] };
+  const update = isActive
+    ? {
+        isActive,
+        // Ends the open period. Periods that have ended keep their own date.
+        inactivePeriods: {
+          $map: { input: periods, in: { $mergeObjects: [{ toDate: today }, '$$this'] } },
+        },
+      }
+    : {
+        isActive,
+        // Deactivating twice does not start a second period.
+        inactivePeriods: {
+          $cond: ['$isActive', { $concatArrays: [periods, [{ fromDate: today }]] }, periods],
+        },
+        // Without this, logins from before the deactivation would work again on reactivation.
+        tokenVersion: { $add: [{ $ifNull: ['$tokenVersion', 0] }, 1] },
+      };
 
-  const employee = await updateEmployee(req.params.id, update);
+  const employee = await updateEmployee(req.params.id, [{ $set: update }], {
+    updatePipeline: true,
+  });
   res.json({ employee: employee.toPublic() });
 }
 

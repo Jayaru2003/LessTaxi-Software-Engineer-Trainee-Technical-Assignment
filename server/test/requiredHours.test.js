@@ -11,6 +11,7 @@ import { createApp } from '../src/app.js';
 import { AttendanceSession } from '../src/models/AttendanceSession.js';
 import { ROLES, User } from '../src/models/User.js';
 import { toWorkDate } from '../src/utils/dates.js';
+import { dayOffReason, findHolidays } from '../src/utils/holidays.js';
 import { hashPassword } from '../src/utils/password.js';
 
 const PASSWORD = 'Permanent2';
@@ -65,6 +66,9 @@ describe('required hours with a database', needsDatabase, () => {
       ...(checkOutAt && { checkOutAt, status: 'closed' }),
     });
   }
+  // The result of tests about today depends on the day they run.
+  const isDayOff = async (date) => dayOffReason(date, await findHolidays(date)) !== null;
+
   // Times are in Colombo, such as '2026-11-10T09:00'.
   const colombo = (time) => new Date(`${time}:00+05:30`);
 
@@ -99,7 +103,7 @@ describe('required hours with a database', needsDatabase, () => {
     const body = await report(toWorkDate(new Date(now - 60_000)).slice(0, 7));
     const day = body.days.find(({ date }) => date === toWorkDate(now));
     // Only absent when this runs in the first minute after midnight.
-    if (day) assert.equal(day.balanceMinutes, null);
+    if (day) assert.equal(day.balanceMinutes, (await isDayOff(day.date)) ? 1 : null);
   });
 
   test('overtime today is counted after check-out', async () => {
@@ -114,8 +118,9 @@ describe('required hours with a database', needsDatabase, () => {
 
     await session.set({ checkOutAt: now, status: 'closed' }).save();
     const body = await report(date.slice(0, 7));
-    assert.equal(body.days.find((day) => day.date === date).balanceMinutes, 2);
-    assert.equal(body.overtimeMinutes, 2);
+    const overtime = (await isDayOff(date)) ? 3 : 2;
+    assert.equal(body.days.find((day) => day.date === date).balanceMinutes, overtime);
+    assert.equal(body.overtimeMinutes, overtime);
     assert.equal(body.missingMinutes, 0);
   });
 
@@ -174,7 +179,8 @@ describe('required hours with a database', needsDatabase, () => {
     await set(6, '2026-01-01');
     const agent = await login(employee);
     const today = await agent.get('/api/attendance/today');
-    assert.equal(today.body.requiredMinutes, 360);
+    const expected = (await isDayOff(today.body.date)) ? 0 : 360;
+    assert.equal(today.body.requiredMinutes, expected);
     const res = await agent.put(path).send({ hoursPerDay: 1, fromDate: '2026-01-01' });
     assert.equal(res.status, 403);
   });
